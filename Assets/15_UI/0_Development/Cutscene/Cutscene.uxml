@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="Cutscene.uss" />
+    <ui:VisualElement name="cutscene-root" class="cutscene-root">
+        <ui:VisualElement name="cutscene-background" class="cutscene-background" picking-mode="Ignore" />
+        <ui:VisualElement name="cutscene-portrait" class="cutscene-portrait" picking-mode="Ignore" />
+        <ui:VisualElement name="cutscene-dialogue" class="cutscene-dialogue">
+            <ui:Label name="cutscene-name" text="" class="cutscene-name" picking-mode="Ignore" />
+            <ui:Label name="cutscene-text" text="" class="cutscene-text" picking-mode="Ignore" />
+            <ui:Label name="cutscene-continue" text="Click to continue" class="cutscene-continue" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Button name="cutscene-skip" text="Skip" class="cutscene-skip" />
+    </ui:VisualElement>
+</ui:UXML>
