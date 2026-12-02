@@ -25,6 +25,8 @@ public class DiagnosisPriorityRow
     public int Yours;
     public PriorityVerdict Verdict;
     public string Reason;
+    /// <summary>Supporting cues the player ranked beyond what unlocking the diagnosis needed. 0 when it did not unlock.</summary>
+    public int ExtraCues;
 }
 
 /// <summary>One line of the cue comparison.</summary>
@@ -65,6 +67,8 @@ public class HandoverReport
     public int CuesRanked;
     public string Summary;
     public string Explanation;
+    /// <summary>Diagnoses the player's ranked cues produced, most urgent first. This is what they hand over.</summary>
+    public List<RankedDiagnosis> PlayerDiagnoses = new List<RankedDiagnosis>();
 }
 
 /// <summary>
@@ -120,6 +124,7 @@ public static class PriorityEvaluator
     static void BuildDiagnosisRows(HandoverReport report, SO_Patient patient, List<RecognizedCue> rankedCues)
     {
         List<RankedDiagnosis> player = DiagnosisRanker.Rank(rankedCues, patient.diagnoses);
+        report.PlayerDiagnoses = player;
         IReadOnlyList<string> order = patient.solutionDiagnosisIds ?? (IReadOnlyList<string>)Array.Empty<string>();
         int solutionCount = order.Count;
 
@@ -133,6 +138,7 @@ public static class PriorityEvaluator
         }
 
         int[] yours = new int[solutionCount];
+        int[] extraCues = new int[solutionCount];
         for (int i = 0; i < player.Count; i++)
         {
             Diagnosis diagnosis = player[i].Diagnosis;
@@ -141,6 +147,7 @@ public static class PriorityEvaluator
                 if (yours[solutionIndex] == 0)
                 {
                     yours[solutionIndex] = i + 1;
+                    extraCues[solutionIndex] = player[i].ExtraCueCount;
                 }
 
                 continue;
@@ -181,7 +188,8 @@ public static class PriorityEvaluator
                 Expected = i + 1,
                 Yours = yours[i],
                 Verdict = verdict,
-                Reason = diagnosis?.priorityReason
+                Reason = diagnosis?.priorityReason,
+                ExtraCues = extraCues[i]
             });
         }
 

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 /// <summary>
-/// Entry point for a patient scenario and the owner of the player's collected cues.
+/// Entry point for a patient scenario and the owner of the player's collected cues and shared decisions.
 /// <para>
 /// <see cref="Begin"/> resets the cue list, sets up the UI for the given <see cref="SO_Patient"/>
 /// (portrait, hotspots, folder) and starts the interview on <see cref="PatientInterviewController"/>.
@@ -13,18 +13,22 @@ using UnityEngine.Serialization;
 /// Cues come from two places: the controller (question answers and ABCDE findings, via
 /// <see cref="PatientInterviewController.OnCueRecognized"/>) and portrait hotspot clicks from
 /// <see cref="PatientInterviewUI"/>. Each cue id is only accepted once; new cues are stored,
-/// counted on the Cues button and re-broadcast through <see cref="OnCueRecognized"/> so other
-/// systems (scoring, tutorials, ...) can react without knowing about the interview internals.
+/// added to the patient file notes and re-broadcast through <see cref="OnCueRecognized"/>.
 /// </para>
 /// <para>
-/// Pressing the Cues button opens the <see cref="HypothesisScreenUI"/> with all collected cues and
-/// the patient's diagnoses, where the player ranks the cues.
+/// Prioritise hypotheses opens <see cref="HypothesisScreenUI"/>. After Diagnose, the diagnosis
+/// cards are shown in the patient file. Shared decision making moves that hand onto the interview and
+/// starts the team talk; after it, each diagnosis card dropped on the patient plays its options and
+/// decision talk through <see cref="SharedDecisionSession"/>. Once every card with a talk is decided,
+/// the closing lines play.
 /// </para>
 /// </summary>
 public class Patient : MonoBehaviour
 {
     /// <summary>Raised once for every cue the player discovers for the first time.</summary>
     public event Action<RecognizedCue> OnCueRecognized;
+    /// <summary>The patient's frustration reached the limit during shared decision making.</summary>
+    public event Action OnExaminationFailed;
 
     [SerializeField] PatientInterviewController interviewController;
     [SerializeField] PatientInterviewUI interviewUI;
@@ -35,11 +39,25 @@ public class Patient : MonoBehaviour
 
     readonly List<RecognizedCue> recognizedCues = new List<RecognizedCue>();
     readonly HashSet<string> recognizedIds = new HashSet<string>();
+    readonly SharedDecisionSession session = new SharedDecisionSession();
+    readonly List<Diagnosis> diagnosedHand = new List<Diagnosis>();
     PatientProgress progress;
 
     public SO_Patient Profile => profile;
     /// <summary>Cues found so far, in the order they were discovered.</summary>
     public IReadOnlyList<RecognizedCue> RecognizedCues => recognizedCues;
+
+    /// <summary>True when the patient agreed to the recommended treatment for this diagnosis.</summary>
+    public bool IsDiagnosisShared(string diagnosisId)
+    {
+        return session.IsShared(diagnosisId);
+    }
+
+    /// <summary>True once this diagnosis has been through its decision talk, however it ended.</summary>
+    public bool IsDiagnosisDecided(string diagnosisId)
+    {
+        return session.IsDecided(diagnosisId);
+    }
 
     /// <summary>Falls back to components on the same GameObject if references weren't assigned.</summary>
     void Awake()
@@ -88,6 +106,8 @@ public class Patient : MonoBehaviour
         profile = patientProfile;
         recognizedCues.Clear();
         recognizedIds.Clear();
+        session.Reset();
+        diagnosedHand.Clear();
 
         // Bring back what the player already found with this patient
         progress = PatientProgressStore.Get(profile);
@@ -108,7 +128,7 @@ public class Patient : MonoBehaviour
                 interviewUI.MarkHotspotFound(progress.foundHotspotIds[i]);
             }
 
-            interviewUI.SetCueCount(recognizedCues.Count);
+            interviewUI.SetCueNotes(recognizedCues);
         }
 
         if (hypothesisScreen != null)
@@ -128,7 +148,7 @@ public class Patient : MonoBehaviour
         Begin(interview);
     }
 
-    /// <summary>Hooks up (or removes) the cue, hotspot and Cues button listeners on the controller and UI.</summary>
+    /// <summary>Hooks up (or removes) the cue, hotspot, file and diagnosis listeners.</summary>
     void Subscribe(bool subscribe)
     {
         if (interviewController != null)
@@ -149,11 +169,29 @@ public class Patient : MonoBehaviour
             {
                 interviewUI.OnHotspotClicked += HandleHotspotClicked;
                 interviewUI.OnCuesClicked += OpenHypothesisScreen;
+                interviewUI.OnSharedDecisionClicked += BeginSharedDecision;
+                interviewUI.OnDiagnosisDropped += HandleDiagnosisDropped;
+                interviewUI.OnShareChoiceClicked += HandleShareChoice;
             }
             else
             {
                 interviewUI.OnHotspotClicked -= HandleHotspotClicked;
                 interviewUI.OnCuesClicked -= OpenHypothesisScreen;
+                interviewUI.OnSharedDecisionClicked -= BeginSharedDecision;
+                interviewUI.OnDiagnosisDropped -= HandleDiagnosisDropped;
+                interviewUI.OnShareChoiceClicked -= HandleShareChoice;
+            }
+        }
+
+        if (hypothesisScreen != null)
+        {
+            if (subscribe)
+            {
+                hypothesisScreen.OnDiagnosed += HandleDiagnosed;
+            }
+            else
+            {
+                hypothesisScreen.OnDiagnosed -= HandleDiagnosed;
             }
         }
     }
@@ -171,8 +209,150 @@ public class Patient : MonoBehaviour
             return;
         }
 
-        hypothesisScreen.Open(recognizedCues, profile != null ? profile.diagnoses : null);
+        hypothesisScreen.Open(recognizedCues, profile);
     }
+
+    void HandleDiagnosed(IReadOnlyList<RankedDiagnosis> results)
+    {
+        // An unanswered team talk stays open, otherwise the cards could never be discussed
+        if (!session.HasLeft && !session.IsInTeamTalk)
+        {
+            session.CancelTalk();
+            if (interviewUI != null)
+            {
+                interviewUI.HideShareChoices();
+            }
+        }
+
+        diagnosedHand.Clear();
+        if (results != null)
+        {
+            for (int i = 0; i < results.Count; i++)
+            {
+                if (results[i].Diagnosis != null)
+                {
+                    diagnosedHand.Add(results[i].Diagnosis);
+                }
+            }
+        }
+
+        if (interviewUI != null)
+        {
+            interviewUI.ShowDiagnosisHand(results, session.IsShared, session.ChosenTreatment, session.IsDecided);
+        }
+    }
+
+    void BeginSharedDecision()
+    {
+        if (interviewUI == null || InterviewIsBusy || !interviewUI.BeginSharedDecision())
+        {
+            return;
+        }
+
+        interviewUI.SetFrustration(session.Frustration, true);
+        ApplyPrompt(session.BeginTeamTalk(profile != null ? profile.sharedDecision : null, PatientName));
+    }
+
+    void HandleDiagnosisDropped(Diagnosis diagnosis)
+    {
+        if (diagnosis == null || session.IsInProgress || session.HasLeft || session.IsDecided(diagnosis.id) || InterviewIsBusy)
+        {
+            return;
+        }
+
+        ApplyPrompt(session.Begin(diagnosis, PatientName));
+    }
+
+    void HandleShareChoice(int index)
+    {
+        if (InterviewIsBusy)
+        {
+            return;
+        }
+
+        ApplyPrompt(session.Choose(index));
+    }
+
+    /// <summary>Plays the prompt's lines, adding the closing lines after the last decision, then shows its choices.</summary>
+    void ApplyPrompt(SharePrompt prompt)
+    {
+        if (prompt == null || interviewUI == null)
+        {
+            return;
+        }
+
+        if (prompt.Finished && AllTalksDecided())
+        {
+            prompt.Lines.AddRange(session.Closing());
+        }
+
+        interviewUI.SetFrustration(prompt.Frustration, true);
+        interviewUI.ClearShareChoices();
+        if (prompt.Lines.Count == 0)
+        {
+            FinishPrompt(prompt);
+            return;
+        }
+
+        interviewUI.SetShareLinePlaying(true);
+        if (interviewController != null)
+        {
+            // The choice buttons only sum the nurse's lines up, so the player reads each one before going on
+            interviewController.PlayLines(prompt.Lines, () => FinishPrompt(prompt), true);
+            return;
+        }
+
+        DialogueLine last = prompt.Lines[prompt.Lines.Count - 1];
+        interviewUI.SetDialogueText(last != null ? last.text : string.Empty);
+        FinishPrompt(prompt);
+    }
+
+    /// <summary>True when every diagnosis on the hand that has a talk has been decided.</summary>
+    bool AllTalksDecided()
+    {
+        bool any = false;
+        for (int i = 0; i < diagnosedHand.Count; i++)
+        {
+            Diagnosis diagnosis = diagnosedHand[i];
+            if (diagnosis.sharedDecision == null || !diagnosis.sharedDecision.HasScript)
+            {
+                continue;
+            }
+
+            any = true;
+            if (!session.IsDecided(diagnosis.id))
+            {
+                return false;
+            }
+        }
+
+        return any;
+    }
+
+    string PatientName => profile != null ? profile.patientDisplayName : null;
+
+    void FinishPrompt(SharePrompt prompt)
+    {
+        if (interviewUI == null || prompt == null)
+        {
+            return;
+        }
+
+        interviewUI.SetShareLinePlaying(false);
+        interviewUI.SetContinueHintVisible(false);
+        interviewUI.ShowSharePrompt(null, null, prompt.Choices);
+        if (prompt.Finished)
+        {
+            interviewUI.UpdateDiagnosisCard(prompt.DiagnosisId, prompt.Shared, prompt.Chosen);
+        }
+
+        if (prompt.Leave)
+        {
+            OnExaminationFailed?.Invoke();
+        }
+    }
+
+    bool InterviewIsBusy => interviewController != null && interviewController.IsBusy;
 
     /// <summary>
     /// Player clicked a region on the portrait: mark it as found in the UI, award its cue and,
@@ -207,7 +387,7 @@ public class Patient : MonoBehaviour
     }
 
     /// <summary>
-    /// Records a cue if its id hasn't been seen yet, updates the cue count and raises
+    /// Records a cue if its id hasn't been seen yet, adds it to the patient file and raises
     /// <see cref="OnCueRecognized"/>. Returns false for duplicates or cues without an id.
     /// </summary>
     bool TryRecognize(RecognizedCue cue)
@@ -229,7 +409,7 @@ public class Patient : MonoBehaviour
 
         if (interviewUI != null)
         {
-            interviewUI.SetCueCount(recognizedCues.Count);
+            interviewUI.AddCueNote(cue);
         }
 
         return true;

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -11,6 +13,9 @@ using UnityEngine;
 /// </summary>
 public class HandoverFlow : MonoBehaviour
 {
+    /// <summary>Raised when the player hands a patient over, with the score of that hand over.</summary>
+    public event Action<SO_Patient, ScoreBreakdown> OnHandedOver;
+
     [SerializeField] Patient patient;
     [SerializeField] PatientInterviewController controller;
     [SerializeField] PatientInterviewUI interviewUI;
@@ -20,6 +25,7 @@ public class HandoverFlow : MonoBehaviour
     bool interviewActive;
     bool hypothesisOpen;
     bool handoverOpen;
+    bool examinationFailed;
 
     void Awake()
     {
@@ -39,7 +45,11 @@ public class HandoverFlow : MonoBehaviour
         }
 
         if (interviewUI != null) { interviewUI.OnCuesClicked += HandleHypothesisOpened; }
-        if (hypothesisScreen != null) { hypothesisScreen.OnClosed += HandleHypothesisClosed; }
+        if (patient != null) { patient.OnExaminationFailed += HandleExaminationFailed; }
+        if (hypothesisScreen != null)
+        {
+            hypothesisScreen.OnClosed += HandleHypothesisClosed;
+        }
         if (handoverScreen != null)
         {
             handoverScreen.OnHandoverClicked += HandleHandover;
@@ -57,7 +67,11 @@ public class HandoverFlow : MonoBehaviour
         }
 
         if (interviewUI != null) { interviewUI.OnCuesClicked -= HandleHypothesisOpened; }
-        if (hypothesisScreen != null) { hypothesisScreen.OnClosed -= HandleHypothesisClosed; }
+        if (patient != null) { patient.OnExaminationFailed -= HandleExaminationFailed; }
+        if (hypothesisScreen != null)
+        {
+            hypothesisScreen.OnClosed -= HandleHypothesisClosed;
+        }
         if (handoverScreen != null)
         {
             handoverScreen.OnHandoverClicked -= HandleHandover;
@@ -71,6 +85,7 @@ public class HandoverFlow : MonoBehaviour
         interviewActive = true;
         hypothesisOpen = false;
         handoverOpen = false;
+        examinationFailed = false;
         UpdateButton();
     }
 
@@ -78,7 +93,14 @@ public class HandoverFlow : MonoBehaviour
     {
         interviewActive = false;
         handoverOpen = false;
+        examinationFailed = false;
         handoverScreen.Hide();
+        // The shift clock can end the interview while the cue ranking is open
+        if (hypothesisOpen && hypothesisScreen != null)
+        {
+            hypothesisScreen.Close();
+        }
+
         UpdateButton();
     }
 
@@ -101,9 +123,28 @@ public class HandoverFlow : MonoBehaviour
             return;
         }
 
+        ShowHandover();
+    }
+
+    void HandleExaminationFailed()
+    {
+        examinationFailed = true;
+        ShowHandover();
+    }
+
+    void ShowHandover()
+    {
+        if (patient == null || patient.Profile == null || hypothesisScreen == null || handoverScreen == null)
+        {
+            return;
+        }
+
         HandoverReport report = PriorityEvaluator.Evaluate(patient.Profile, patient.RecognizedCues, hypothesisScreen.RankedCueIds);
+        SortDecisions(report, out List<string> unshared, out List<string> poorDecisions);
+        ScoreBreakdown score = ScoreCalculator.Calculate(report, unshared, poorDecisions, examinationFailed);
         handoverOpen = true;
-        handoverScreen.Show(report, ScoreCalculator.Calculate(report));
+        handoverScreen.Show(report, score);
+        OnHandedOver?.Invoke(patient.Profile, score);
     }
 
     void HandleHandoverClosed()
@@ -126,5 +167,43 @@ public class HandoverFlow : MonoBehaviour
     bool HasPriorities()
     {
         return patient != null && patient.Profile != null && patient.Profile.HasPriorities;
+    }
+
+    /// <summary>
+    /// Titles of diagnoses on the player's list that have a talk, split into those never decided with the
+    /// patient and those decided without the patient agreeing to the recommended treatment.
+    /// </summary>
+    void SortDecisions(HandoverReport report, out List<string> unshared, out List<string> poorDecisions)
+    {
+        unshared = new List<string>();
+        poorDecisions = new List<string>();
+        if (hypothesisScreen == null || report.PlayerDiagnoses == null)
+        {
+            return;
+        }
+
+        foreach (RankedDiagnosis ranked in report.PlayerDiagnoses)
+        {
+            Diagnosis diagnosis = ranked.Diagnosis;
+            if (diagnosis == null || diagnosis.sharedDecision == null || !diagnosis.sharedDecision.HasScript)
+            {
+                continue;
+            }
+
+            if (patient.IsDiagnosisShared(diagnosis.id))
+            {
+                continue;
+            }
+
+            string title = string.IsNullOrEmpty(diagnosis.title) ? diagnosis.id : diagnosis.title;
+            if (patient.IsDiagnosisDecided(diagnosis.id))
+            {
+                poorDecisions.Add(title);
+            }
+            else
+            {
+                unshared.Add(title);
+            }
+        }
     }
 }

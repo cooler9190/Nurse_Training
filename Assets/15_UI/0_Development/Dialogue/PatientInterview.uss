@@ -82,7 +82,8 @@
 
 .question-button {
     margin-bottom: 8px;
-    padding: 10px 12px;
+    /* Keeps the text inside the speech box art: its left edge slants and it has a question mark on the right */
+    padding: 8px 56px 8px 40px;
     white-space: normal;
     background-color: rgba(236, 244, 247, 0);
     color: rgb(22, 44, 58);
@@ -102,13 +103,6 @@
     background-color: rgba(90, 112, 124, 0);
     color: rgb(210, 220, 226);
     background-image: url("project://database/Assets/9_Sprites/1_UI/QuestionBoxDeselect.png?fileID=21300000&guid=eb5b3277da9f1b04c9d24e25b84dd582&type=3#QuestionBoxDeselect");
-}
-
-.cue-bar {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
 }
 
 .abcde-bar {
@@ -152,12 +146,17 @@
 }
 
 .cue-inventory-button {
-    width: 120px;
-    height: 44px;
+    width: auto;
+    min-height: 44px;
     margin: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+    white-space: normal;
     background-color: rgb(11, 96, 111);
     color: rgb(245, 250, 252);
-    font-size: 15px;
+    font-size: 16px;
     -unity-font-style: bold;
     border-radius: 4px;
     border-width: 1px;
@@ -203,27 +202,85 @@
 }
 
 .speaker-name {
+    /* Narrator lines have no name; the line below must not move up under the name box */
+    min-height: 27px;
     font-size: 20px;
     -unity-font-style: bold;
     color: rgb(18, 56, 74);
 }
 
-.done-button {
-    width: 96px;
-    height: 32px;
-    background-color: rgb(11, 96, 111);
-    color: rgb(245, 250, 252);
-    border-radius: 4px;
-    border-width: 0;
-    border-top-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-left-width: 3px;
-    border-left-color: rgb(0, 0, 0);
-    border-right-color: rgb(0, 0, 0);
-    border-top-color: rgb(0, 0, 0);
-    border-bottom-color: rgb(0, 0, 0);
+/* Frustration meter: a bar that fills and changes colour as the patient gets more frustrated */
+.fm-meter {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    margin-left: -480px;
+    width: 290px;
+    padding: 6px 10px 8px 10px;
+    background-color: rgba(12, 30, 42, 0.9);
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: rgb(122, 168, 186);
+    transition-property: scale, border-color;
+    transition-duration: 0.18s;
 }
+
+.fm-meter--bump {
+    scale: 1.07 1.07;
+    border-color: rgb(236, 110, 90);
+}
+
+.fm-top {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.fm-readout {
+    color: rgb(232, 244, 248);
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+.fm-mood {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(110, 200, 140);
+}
+
+.fm-track {
+    height: 14px;
+    background-color: rgb(40, 66, 82);
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: rgb(8, 20, 28);
+}
+
+.fm-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 7px;
+    background-color: rgb(70, 170, 110);
+    transition-property: width, background-color;
+    transition-duration: 0.5s;
+}
+
+.fm-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: rgba(232, 244, 248, 0.35);
+}
+
+.fm-fill--uneasy { background-color: rgb(226, 190, 70); }
+.fm-fill--upset { background-color: rgb(232, 132, 56); }
+.fm-fill--leaving { background-color: rgb(210, 60, 52); }
+
+.fm-mood--uneasy { color: rgb(236, 204, 90); }
+.fm-mood--upset { color: rgb(240, 150, 76); }
+.fm-mood--leaving { color: rgb(240, 96, 84); }
 
 .dialogue-text {
     font-size: 20px;
@@ -232,43 +289,118 @@
     flex-grow: 1;
 }
 
+.continue-hint {
+    position: absolute;
+    right: 90px;
+    bottom: 28px;
+    font-size: 15px;
+    -unity-font-style: italic;
+    color: rgba(255, 255, 255, 0.75);
+}
+
 .patient-folder {
     position: absolute;
     right: 0;
     top: 120px;
     flex-direction: row;
-    align-items: flex-start;
+    align-items: stretch;
+}
+
+.patient-folder--open {
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
 }
 
 .folder-panel {
     width: 0;
+    height: 0;
     overflow: hidden;
-    background-color: rgba(18, 42, 58, 0.96);
-    border-top-left-radius: 8px;
-    border-bottom-left-radius: 8px;
+    flex-direction: column;
+    background-color: rgb(18, 42, 58);
     border-width: 0;
     border-color: rgb(122, 168, 186);
-    transition-property: width, border-width;
-    transition-duration: 0.25s;
-    transition-timing-function: ease-out-cubic;
 }
 
 .patient-folder--open .folder-panel {
-    width: 340px;
+    flex-grow: 1;
+    width: auto;
+    height: 100%;
     border-width: 1px;
 }
 
 .folder-panel .panel-title {
-    width: 308px;
     flex-shrink: 0;
-    margin: 16px 16px 12px 16px;
+    margin: 20px 80px 12px 24px;
 }
 
 .folder-content {
-    width: 308px;
-    max-height: 420px;
+    flex-grow: 1;
+    min-height: 0;
+    margin: 0 24px 8px 24px;
+}
+
+.folder-hand {
+    height: 310px;
     flex-shrink: 0;
-    margin: 0 16px 16px 16px;
+    margin: 0 24px;
+    position: relative;
+}
+
+.folder-actions {
+    flex-direction: row;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 8px 24px 150px 24px;
+}
+
+.folder-actions > .folder-action-button {
+    width: 380px;
+    min-height: 68px;
+    margin-left: 16px;
+    margin-right: 16px;
+    font-size: 23px;
+    background-color: rgb(53, 234, 198);
+    color: rgb(0, 0, 0);
+    border-radius: 10px;
+}
+
+.folder-actions > .folder-action-button:hover {
+    background-color: rgb(240, 200, 96);
+}
+
+.patient-folder--open > .folder-tab {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    width: auto;
+    min-width: 72px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-radius: 8px;
+    border-right-width: 3px;
+}
+
+.diagnosis-hand {
+    position: absolute;
+    /* To the right of the patient and above the dialogue board */
+    right: 12px;
+    bottom: 300px;
+    width: 640px;
+    height: 320px;
+}
+
+.interview-drag-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.share-choice-list {
+    flex-grow: 1;
 }
 
 .folder-tab {
@@ -302,7 +434,7 @@
 .folder-row {
     flex-direction: row;
     justify-content: space-between;
-    padding: 6px 0;
+    padding: 3px 0;
     border-bottom-width: 1px;
     border-color: rgba(122, 168, 186, 0.35);
 }
