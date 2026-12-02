@@ -6,11 +6,28 @@
             <ui:VisualElement class="nightshift-clockbar-track" picking-mode="Ignore">
                 <ui:VisualElement name="nightshift-clockbar-fill" class="nightshift-clockbar-fill" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:Label name="nightshift-clockbar-status" text="" class="nightshift-clockbar-status" picking-mode="Ignore" />
+            <ui:Button name="nightshift-clockbar-summary" text="Summary" class="nightshift-button nightshift-clockbar-summary" />
+        </ui:VisualElement>
+        <ui:VisualElement name="nightshift-notice" class="nightshift-notice" picking-mode="Ignore">
+            <ui:Label name="nightshift-notice-title" text="" class="nightshift-notice-title" picking-mode="Ignore" />
+            <ui:Label name="nightshift-notice-detail" text="" class="nightshift-notice-detail" picking-mode="Ignore" />
+            <ui:Label name="nightshift-notice-text" text="" class="nightshift-notice-text" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="nightshift-briefing" class="nightshift-summary">
+            <ui:VisualElement class="nightshift-summary-card">
+                <ui:Label name="nightshift-briefing-title" text="Night shift" class="nightshift-summary-title" />
+                <ui:Label name="nightshift-briefing-text" text="" class="nightshift-briefing-text" />
+                <ui:VisualElement class="nightshift-summary-actions">
+                    <ui:Button name="nightshift-start" text="Start shift" class="nightshift-button nightshift-button--primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="nightshift-summary" class="nightshift-summary">
             <ui:VisualElement class="nightshift-summary-card">
                 <ui:Label name="nightshift-summary-title" text="Shift complete" class="nightshift-summary-title" />
                 <ui:Label name="nightshift-summary-score" text="" class="nightshift-summary-score" />
+                <ui:Label name="nightshift-summary-count" text="" class="nightshift-summary-count" />
                 <ui:ScrollView name="nightshift-summary-list" class="nightshift-summary-list" />
                 <ui:VisualElement class="nightshift-summary-actions">
                     <ui:Button name="nightshift-restart" text="Start again" class="nightshift-button" />

@@ -39,7 +39,8 @@ public class CueCard : VisualElement
 
         AddLabel(string.IsNullOrEmpty(cue.Title) ? cue.Id : cue.Title, "cue-card-title");
         AddLabel(cue.Description, "cue-card-description");
-        AddLabel(cue.Source, "cue-card-source");
+        // The question was already read on the dialogue board and is too long for the card's footer
+        AddLabel(cue.Origin == CueOrigin.Question ? "Asked in the interview" : cue.Source, "cue-card-source");
         AddSelector();
 
         // The card must be the only pick target, otherwise moving over a child label

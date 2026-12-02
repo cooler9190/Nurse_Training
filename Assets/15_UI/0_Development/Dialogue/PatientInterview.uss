@@ -82,7 +82,8 @@
 
 .question-button {
     margin-bottom: 8px;
-    padding: 10px 12px;
+    /* Keeps the text inside the speech box art: its left edge slants and it has a question mark on the right */
+    padding: 8px 56px 8px 40px;
     white-space: normal;
     background-color: rgba(236, 244, 247, 0);
     color: rgb(22, 44, 58);
@@ -201,6 +202,8 @@
 }
 
 .speaker-name {
+    /* Narrator lines have no name; the line below must not move up under the name box */
+    min-height: 27px;
     font-size: 20px;
     -unity-font-style: bold;
     color: rgb(18, 56, 74);
@@ -304,10 +307,10 @@
 }
 
 .patient-folder--open {
-    left: -24px;
-    top: -24px;
-    right: -24px;
-    bottom: -24px;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
 }
 
 .folder-panel {
@@ -339,7 +342,7 @@
 }
 
 .folder-hand {
-    height: 280px;
+    height: 310px;
     flex-shrink: 0;
     margin: 0 24px;
     position: relative;
@@ -381,10 +384,11 @@
 
 .diagnosis-hand {
     position: absolute;
-    right: 40px;
-    bottom: 140px;
+    /* To the right of the patient and above the dialogue board */
+    right: 12px;
+    bottom: 300px;
     width: 640px;
-    height: 300px;
+    height: 320px;
 }
 
 .interview-drag-layer {
@@ -430,7 +434,7 @@
 .folder-row {
     flex-direction: row;
     justify-content: space-between;
-    padding: 6px 0;
+    padding: 3px 0;
     border-bottom-width: 1px;
     border-color: rgba(122, 168, 186, 0.35);
 }

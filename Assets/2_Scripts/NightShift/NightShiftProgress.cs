@@ -23,6 +23,8 @@ public class NightShiftProgress
     readonly int[] percents;
     readonly ScoreLevel[] levels;
     readonly bool[] done;
+    // Clock minute the player first went to each call, or -1
+    readonly int[] answeredMinutes;
     float elapsedSeconds;
 
     /// <param name="startTime">Clock time the shift starts, as HH:mm.</param>
@@ -47,6 +49,8 @@ public class NightShiftProgress
         percents = new int[count];
         levels = new ScoreLevel[count];
         done = new bool[count];
+        answeredMinutes = new int[count];
+        Array.Fill(answeredMinutes, -1);
     }
 
     public int CallCount => callMinutes.Length;
@@ -87,6 +91,27 @@ public class NightShiftProgress
             return count;
         }
     }
+
+    /// <summary>How many clock minutes are left in the shift.</summary>
+    public int MinutesLeft => endMinutes - ClockMinutes;
+
+    /// <summary>The time the call rings, as HH:mm.</summary>
+    public string CallTime(int index) => IsValid(index) ? Format(callMinutes[index]) : string.Empty;
+
+    /// <summary>Records when the player first went to a call. Later visits do not change it.</summary>
+    public void Answer(int index)
+    {
+        if (IsValid(index) && !done[index] && answeredMinutes[index] < 0)
+        {
+            answeredMinutes[index] = ClockMinutes;
+        }
+    }
+
+    public bool IsAnswered(int index) => IsValid(index) && answeredMinutes[index] >= 0;
+    /// <summary>The clock time the player went to the call, or empty when they never did.</summary>
+    public string AnswerTime(int index) => IsAnswered(index) ? Format(answeredMinutes[index]) : string.Empty;
+    /// <summary>Clock minutes between the call ringing and the player going to it.</summary>
+    public int MinutesToAnswer(int index) => IsAnswered(index) ? answeredMinutes[index] - callMinutes[index] : 0;
 
     /// <summary>A call that was never done and can no longer be, because the shift is over.</summary>
     public bool IsMissed(int index) => IsValid(index) && IsOver && !done[index];
@@ -144,6 +169,7 @@ public class NightShiftProgress
         Array.Clear(percents, 0, percents.Length);
         Array.Clear(levels, 0, levels.Length);
         Array.Clear(done, 0, done.Length);
+        Array.Fill(answeredMinutes, -1);
         DoneCount = 0;
         elapsedSeconds = 0f;
     }

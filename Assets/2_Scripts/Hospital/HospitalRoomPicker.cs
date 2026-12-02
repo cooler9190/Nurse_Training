@@ -21,6 +21,9 @@ public class HospitalRoomPicker : MonoBehaviour
     GUIStyle labelStyle;
     GUIStyle hintStyle;
 
+    /// <summary>True while a full-screen card covers the map: rooms cannot be hovered or clicked and their names are hidden.</summary>
+    public bool Blocked { get; set; }
+
     void Awake()
     {
         if (viewCamera == null)
@@ -76,7 +79,7 @@ public class HospitalRoomPicker : MonoBehaviour
             FitCamera();
         }
 
-        if (interviewController != null && interviewController.IsPlaying)
+        if (Blocked || (interviewController != null && interviewController.IsPlaying))
         {
             SetHovered(null);
             return;
@@ -197,7 +200,7 @@ public class HospitalRoomPicker : MonoBehaviour
 
     void OnGUI()
     {
-        if (viewCamera == null || hospitalRoot == null || !hospitalRoot.activeInHierarchy)
+        if (Blocked || viewCamera == null || hospitalRoot == null || !hospitalRoot.activeInHierarchy)
         {
             return;
         }

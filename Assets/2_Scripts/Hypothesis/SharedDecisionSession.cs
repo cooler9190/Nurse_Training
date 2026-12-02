@@ -24,6 +24,8 @@ public sealed class SharedDecisionSession
         Walkout
     }
 
+    const int MaxChoiceLength = 60;
+
     readonly HashSet<string> sharedIds = new HashSet<string>(System.StringComparer.Ordinal);
     readonly HashSet<string> decidedIds = new HashSet<string>(System.StringComparer.Ordinal);
     readonly Dictionary<string, TreatmentOption> chosenTreatments = new Dictionary<string, TreatmentOption>(System.StringComparer.Ordinal);
@@ -358,7 +360,7 @@ public sealed class SharedDecisionSession
             if (approach != null && approach.HasText)
             {
                 approachChoices.Add(approach);
-                prompt.Choices.Add(approach.nurseLine.Trim());
+                prompt.Choices.Add(ChoiceText(approach));
             }
         }
     }
@@ -367,14 +369,38 @@ public sealed class SharedDecisionSession
     {
         foreach (TreatmentOption treatment in treatmentChoices)
         {
-            prompt.Choices.Add(ProposalText(treatment));
+            prompt.Choices.Add(ChoiceText(treatment));
         }
 
         ApproachTalk force = active != null ? active.sharedDecision.forcedDecision : null;
         if (force != null && force.HasText)
         {
-            prompt.Choices.Add(force.nurseLine.Trim());
+            prompt.Choices.Add(ChoiceText(force));
         }
+    }
+
+    // A choice button only sums up what the nurse will say; the whole line is spoken on the dialogue board
+    static string ChoiceText(ApproachTalk approach)
+    {
+        return string.IsNullOrWhiteSpace(approach.choiceLabel) ? Shorten(approach.nurseLine) : approach.choiceLabel.Trim();
+    }
+
+    static string ChoiceText(TreatmentOption treatment)
+    {
+        return string.IsNullOrWhiteSpace(treatment.choiceLabel) ? $"Suggest: {treatment.title.Trim()}" : treatment.choiceLabel.Trim();
+    }
+
+    // For a line with no label written yet: its first words, cut between two words
+    static string Shorten(string line)
+    {
+        string text = line.Trim();
+        if (text.Length <= MaxChoiceLength)
+        {
+            return text;
+        }
+
+        int cut = text.LastIndexOf(' ', MaxChoiceLength);
+        return text.Substring(0, cut > 0 ? cut : MaxChoiceLength).TrimEnd(',', '.', ';', ':') + "...";
     }
 
     ApproachTalk ApproachAt(int index)

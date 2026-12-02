@@ -22,10 +22,10 @@ public class HypothesisScreenUI : MonoBehaviour
     /// <summary>Raised after Diagnose with the prioritised diagnoses (may be empty). The screen then closes.</summary>
     public event Action<IReadOnlyList<RankedDiagnosis>> OnDiagnosed;
 
-    [Tooltip("Horizontal distance in pixels between neighbouring cards in the hand.")]
-    [SerializeField] float handCardSpacing = 130f;
-    [Tooltip("Maximum total width in pixels the hand may spread over before cards overlap more.")]
-    [SerializeField] float maxHandSpread = 1000f;
+    [Tooltip("Horizontal distance in pixels between neighbouring cards in the hand. At least a card's width keeps their text uncovered.")]
+    [SerializeField] float cardSpacing = 176f;
+    [Tooltip("Maximum total width in pixels the hand may spread over before cards overlap.")]
+    [SerializeField] float handWidthLimit = 1500f;
     [Tooltip("Degrees of rotation per card away from the centre of the hand.")]
     [SerializeField] float handTilt = 4f;
     [Tooltip("Pixels each card drops per step away from the centre, giving the hand an arc.")]
@@ -253,7 +253,7 @@ public class HypothesisScreenUI : MonoBehaviour
     void LayoutCueHand()
     {
         int count = handCards.Count;
-        float spacing = count > 1 ? Mathf.Min(handCardSpacing, maxHandSpread / (count - 1)) : 0f;
+        float spacing = count > 1 ? Mathf.Min(cardSpacing, handWidthLimit / (count - 1)) : 0f;
 
         for (int i = 0; i < count; i++)
         {

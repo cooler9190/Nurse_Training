@@ -110,7 +110,20 @@
     font-size: 22px;
     -unity-font-style: bold;
     margin-top: 4px;
+}
+
+.nightshift-summary-count {
+    color: rgb(190, 214, 224);
+    font-size: 14px;
     margin-bottom: 14px;
+}
+
+.nightshift-briefing-text {
+    color: rgb(225, 238, 244);
+    font-size: 17px;
+    white-space: normal;
+    margin-top: 12px;
+    margin-bottom: 20px;
 }
 
 .nightshift-summary-list {
@@ -176,4 +189,91 @@
 
 .nightshift-call-result--missed {
     color: rgb(170, 56, 48);
+}
+
+.nightshift-call-response {
+    color: rgb(60, 78, 90);
+    font-size: 13px;
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.nightshift-clockbar-status {
+    color: rgb(190, 214, 224);
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-top: 4px;
+    display: none;
+}
+
+.nightshift-clockbar-status--urgent {
+    color: rgb(255, 128, 110);
+}
+
+.nightshift-clockbar-summary {
+    height: 28px;
+    margin-top: 6px;
+    font-size: 13px;
+    display: none;
+}
+
+/* A short notice under the clock, for example a nurse call. It never takes clicks */
+.nightshift-notice {
+    position: absolute;
+    top: 108px;
+    left: 50%;
+    margin-left: -90px;
+    width: 330px;
+    padding: 10px 14px;
+    background-color: rgba(12, 30, 42, 0.96);
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: rgb(240, 200, 96);
+    opacity: 0;
+    translate: 0 -8px;
+    transition-property: opacity, translate;
+    transition-duration: 0.25s;
+}
+
+/* On the ward map it stays in the margin to the right of the rooms */
+.nightshift-notice--map {
+    top: 130px;
+    left: auto;
+    right: 14px;
+    margin-left: 0;
+    width: 262px;
+}
+
+.nightshift-notice--shown {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.nightshift-notice--urgent {
+    border-color: rgb(255, 92, 76);
+}
+
+.nightshift-notice-title {
+    color: rgb(240, 200, 96);
+    font-size: 18px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.nightshift-notice--urgent > .nightshift-notice-title {
+    color: rgb(255, 128, 110);
+}
+
+.nightshift-notice-detail {
+    color: rgb(190, 214, 224);
+    font-size: 13px;
+    margin-bottom: 6px;
+    white-space: normal;
+}
+
+.nightshift-notice-text {
+    color: rgb(236, 246, 250);
+    font-size: 15px;
+    white-space: normal;
 }

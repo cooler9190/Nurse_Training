@@ -335,7 +335,9 @@ public class PatientInterviewController : MonoBehaviour
     /// Plays <paramref name="lines"/> in order (see <see cref="PlayLinesRoutine"/>), then calls
     /// <paramref name="onComplete"/>. Input is blocked until the last line has been typed.
     /// </summary>
-    public void PlayLines(IReadOnlyList<DialogueLine> lines, Action onComplete)
+    /// <param name="readChosenLine">True when the choice button only summed up the nurse's line, so a first nurse
+    /// line waits for a click like any other and the player can read it in full.</param>
+    public void PlayLines(IReadOnlyList<DialogueLine> lines, Action onComplete, bool readChosenLine = false)
     {
         if (spokenLine != null)
         {
@@ -345,10 +347,10 @@ public class PatientInterviewController : MonoBehaviour
             interviewUI?.SetContinueHintVisible(false);
         }
 
-        spokenLine = StartCoroutine(PlayLinesThenComplete(lines, onComplete));
+        spokenLine = StartCoroutine(PlayLinesThenComplete(lines, onComplete, readChosenLine));
     }
 
-    IEnumerator PlayLinesThenComplete(IReadOnlyList<DialogueLine> lines, Action onComplete)
+    IEnumerator PlayLinesThenComplete(IReadOnlyList<DialogueLine> lines, Action onComplete, bool readChosenLine)
     {
         if (!isPlaying || interview == null || interviewUI == null)
         {
@@ -360,7 +362,7 @@ public class PatientInterviewController : MonoBehaviour
         isBusy = true;
         skipRequested = false;
         interviewUI.SetQuestionsEnabled(false);
-        yield return PlayLinesRoutine(lines);
+        yield return PlayLinesRoutine(lines, readChosenLine);
         isBusy = false;
         interviewUI.SetQuestionsEnabled(true);
         spokenLine = null;
@@ -369,10 +371,11 @@ public class PatientInterviewController : MonoBehaviour
 
     /// <summary>
     /// Types each line with its speaker's name and voice. A nurse line at the start is the choice the
-    /// player just clicked, so it moves on by itself after <c>playerLineHold</c>; every other line waits
-    /// for a click on the dialogue box before the next one. The last line stays on screen.
+    /// player just clicked, so it moves on by itself after <c>playerLineHold</c> unless
+    /// <paramref name="readChosenLine"/> is set; every other line waits for a click on the dialogue box before the
+    /// next one. The last line stays on screen.
     /// </summary>
-    IEnumerator PlayLinesRoutine(IReadOnlyList<DialogueLine> lines)
+    IEnumerator PlayLinesRoutine(IReadOnlyList<DialogueLine> lines, bool readChosenLine = false)
     {
         if (lines == null)
         {
@@ -397,7 +400,7 @@ public class PatientInterviewController : MonoBehaviour
             interviewUI.SetSpeakerName(SpeakerName(line));
             yield return TypeLine(line.text.Trim(), VoiceFor(line));
 
-            bool chosenLine = first && line.speaker == DialogueSpeaker.Nurse;
+            bool chosenLine = !readChosenLine && first && line.speaker == DialogueSpeaker.Nurse;
             if (chosenLine)
             {
                 yield return Hold(playerLineHold);

@@ -75,7 +75,7 @@
 .hypothesis-body {
     flex-grow: 1;
     flex-direction: row;
-    margin-bottom: 270px;
+    margin-bottom: 290px;
 }
 
 .hypothesis-half {
@@ -134,8 +134,8 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 12px;
-    height: 260px;
+    bottom: 20px;
+    height: 285px;
 }
 
 .drag-layer {
@@ -154,8 +154,8 @@
 }
 
 .cue-card--vertical {
-    width: 157px;
-    height: 230px;
+    width: 170px;
+    height: 250px;
     overflow: hidden;
     background-image: url("project://database/Assets/9_Sprites/1_UI/Cards/V_InterviewCard.png?fileID=21300000&guid=c8108b1209c771345935cc8fe667e24a&type=3#V_InterviewCard");
 }
@@ -165,11 +165,12 @@
     height: 100%;
 }
 
+/* The bottom padding is the grey footer of the card art, kept free for the source line */
 .cue-card--vertical .cue-card-body {
-    padding-top: 28px;
-    padding-right: 14px;
-    padding-bottom: 16px;
-    padding-left: 14px;
+    padding-top: 26px;
+    padding-right: 12px;
+    padding-bottom: 72px;
+    padding-left: 12px;
 }
 
 .cue-card--vertical.cue-card--visual {
@@ -186,10 +187,13 @@
     background-image: url("project://database/Assets/9_Sprites/1_UI/Cards/H_InterviewCard.png?fileID=21300000&guid=d696559978898c247a13ef213900eb53&type=3#H_InterviewCard");
 }
 
+/* Twice the circle's height from the top, so the centred title lines up with the number */
 .cue-card--horizontal .cue-card-body {
-    padding-top: 18px;
-    padding-bottom: 18px;
-    padding-left: 8%;
+    flex-grow: 0;
+    height: 73.34%;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 10%;
     padding-right: 38%;
     justify-content: center;
 }
@@ -248,12 +252,13 @@
     display: none;
 }
 
+/* Covers exactly the circle drawn in the horizontal card art (834 x 135: centre 40.5, 49.5, diameter 49) */
 .cue-card--horizontal .cue-card-header {
     position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 7%;
+    left: 1.92%;
+    top: 18.52%;
+    width: 5.88%;
+    height: 36.3%;
     margin-bottom: 0;
     justify-content: center;
     align-items: center;
@@ -264,8 +269,24 @@
     display: none;
 }
 
+.cue-card--vertical .cue-card-title {
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+/* A description too long for the card is cut off rather than running into the footer */
+.cue-card--vertical .cue-card-description {
+    flex-shrink: 1;
+    overflow: hidden;
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
 .cue-card--vertical .cue-card-source {
-    margin-top: auto;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
 }
 
 .cue-card-rank {
@@ -283,8 +304,9 @@
 
 .cue-card--horizontal .cue-card-rank {
     min-width: 0;
-    height: auto;
-    margin-right: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     padding: 0;
     background-color: rgba(0, 0, 0, 0);
     color: rgb(255, 255, 255);
@@ -293,7 +315,10 @@
 }
 
 .cue-card--horizontal .cue-card-title {
+    margin-top: 0;
     margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 .cue-card-origin {
@@ -404,10 +429,11 @@
     padding-left: 14px;
 }
 
+/* Large enough for the title, the chosen treatment and its pros and cons */
 .diagnosis-card--in-hand {
     position: absolute;
-    width: 157px;
-    height: 230px;
+    width: 200px;
+    height: 300px;
     margin-bottom: 0;
     overflow: hidden;
     translate: -50% 0;
@@ -423,8 +449,8 @@
 
 .diagnosis-card--ghost {
     position: absolute;
-    width: 157px;
-    height: 230px;
+    width: 200px;
+    height: 300px;
     translate: -50% -50%;
     rotate: 3deg;
     opacity: 0.95;

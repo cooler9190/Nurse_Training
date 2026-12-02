@@ -95,6 +95,12 @@ public class HandoverFlow : MonoBehaviour
         handoverOpen = false;
         examinationFailed = false;
         handoverScreen.Hide();
+        // The shift clock can end the interview while the cue ranking is open
+        if (hypothesisOpen && hypothesisScreen != null)
+        {
+            hypothesisScreen.Close();
+        }
+
         UpdateButton();
     }
 

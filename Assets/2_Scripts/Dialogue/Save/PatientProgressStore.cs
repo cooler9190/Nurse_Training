@@ -83,6 +83,21 @@ public static class PatientProgressStore
         }
     }
 
+    /// <summary>Forgets what the player found with one patient, so the case starts from nothing again.</summary>
+    public static void Reset(SO_Patient patient)
+    {
+        if (patient == null)
+        {
+            return;
+        }
+
+        EnsureLoaded();
+        if (progressById.Remove(patient.name))
+        {
+            Save();
+        }
+    }
+
     public static void ResetAll()
     {
         progressById.Clear();

@@ -9,9 +9,8 @@ using UnityEngine.UIElements;
 /// </summary>
 public class DiagnosisCard : VisualElement
 {
-    const float TextWidth = 129f;
-    const float TextHeight = 186f;
     const float MinTextScale = 0.72f;
+    const float ScaleStep = 0.04f;
     const float PrioritySize = 13f;
     const float TitleSize = 17f;
     const float BadgeSize = 12f;
@@ -89,6 +88,8 @@ public class DiagnosisCard : VisualElement
             treatmentTitle = AddFittedLabel(body, "diagnosis-card-treatment", TreatmentSize);
             treatmentPros = AddFittedLabel(body, "diagnosis-card-treatment-detail", DetailSize);
             treatmentCons = AddFittedLabel(body, "diagnosis-card-treatment-detail", DetailSize);
+            // Shared or Not shared stays at the bottom, under the treatment
+            badge.BringToFront();
         }
 
         if (treatmentTitle == null)
@@ -130,7 +131,11 @@ public class DiagnosisCard : VisualElement
         label.AddToClassList(className);
         label.style.fontSize = fontSize;
         label.style.whiteSpace = WhiteSpace.Normal;
+        // Never squeezed, otherwise labels run into each other; FitText makes them small enough instead
+        label.style.flexShrink = 0f;
         label.pickingMode = PickingMode.Ignore;
+        // Sizes are only right once the label has been laid out
+        label.RegisterCallback<GeometryChangedEvent>(_ => RequestFit());
         parent.Add(label);
         fitLabels.Add(label);
         fitSizes.Add(fontSize);
@@ -138,41 +143,49 @@ public class DiagnosisCard : VisualElement
     }
 
     /// <summary>
-    /// One scale for every visible label, from how tall the text is compared with the card.
-    /// Labels that cannot be measured yet keep their normal size.
+    /// One scale for every visible label: the largest, down to <see cref="MinTextScale"/>, at which they all fit
+    /// the card. Labels that cannot be measured yet keep their normal size.
     /// </summary>
     void FitText()
     {
-        float needed = 0f;
-        int visible = 0;
-        for (int i = 0; i < fitLabels.Count; i++)
+        // The room inside the card's padding, unknown until the card has been laid out
+        Rect room = body.contentRect;
+        if (float.IsNaN(room.height) || room.height <= 0f)
         {
-            Label label = fitLabels[i];
-            label.style.fontSize = fitSizes[i];
-            if (!IsShown(label))
+            schedule.Execute(FitText);
+            return;
+        }
+
+        for (float factor = 1f; factor >= MinTextScale; factor -= ScaleStep)
+        {
+            float needed = 0f;
+            for (int i = 0; i < fitLabels.Count; i++)
             {
-                continue;
+                Label label = fitLabels[i];
+                if (!IsShown(label))
+                {
+                    label.style.fontSize = fitSizes[i];
+                    continue;
+                }
+
+                label.style.fontSize = fitSizes[i] * factor;
+                IResolvedStyle style = label.resolvedStyle;
+                float width = room.width - style.paddingLeft - style.paddingRight - style.marginLeft - style.marginRight;
+                Vector2 size = label.MeasureTextSize(label.text, width, MeasureMode.AtMost, 0f, MeasureMode.Undefined);
+                if (size.y <= 0f)
+                {
+                    return;
+                }
+
+                // The badge's top margin is the spare room that pushes it to the bottom, so it is not counted
+                float marginTop = label == badge ? 0f : style.marginTop;
+                needed += size.y + style.paddingTop + style.paddingBottom + marginTop + style.marginBottom;
             }
 
-            Vector2 size = label.MeasureTextSize(label.text, TextWidth, MeasureMode.AtMost, 0f, MeasureMode.Undefined);
-            if (size.y <= 0f)
+            if (needed <= room.height)
             {
                 return;
             }
-
-            needed += size.y;
-            visible++;
-        }
-
-        if (visible > 1)
-        {
-            needed += (visible - 1) * 4f;
-        }
-
-        float factor = needed <= 1f ? 1f : Mathf.Clamp(TextHeight / needed, MinTextScale, 1f);
-        for (int i = 0; i < fitLabels.Count; i++)
-        {
-            fitLabels[i].style.fontSize = fitSizes[i] * (IsShown(fitLabels[i]) ? factor : 1f);
         }
     }
 

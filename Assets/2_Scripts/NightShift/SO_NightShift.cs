@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FMODUnity;
 using UnityEngine;
 
 /// <summary>
@@ -23,6 +24,11 @@ public class SO_NightShift : ScriptableObject
     [Tooltip("How many times faster the clock runs while the player is on the ward map with nobody waiting, so there is no dead time before the next call. 1 turns it off. The clock runs normally during an interview.")]
     [Min(1f)]
     public float idleSpeedUp = 1f;
+    [Tooltip("Real seconds on a quiet map before the clock starts running faster, so the player can look around first.")]
+    [Min(0f)]
+    public float idleDelay = 3f;
+    [Tooltip("Played once when a call starts ringing. Leave empty until a nurse call sound is made.")]
+    public EventReference callSound;
     [Tooltip("The bell calls in the order they ring.")]
     public List<NightCall> calls = new List<NightCall>();
 
@@ -55,7 +61,7 @@ public class NightCall
     [Tooltip("The room on the map that blinks while this call rings, for example \"Room 2\". It matches part of the room's name. Leave empty to use the room that holds this patient. The room shows this call's patient while it rings.")]
     public string room;
     [TextArea(1, 3)]
-    [Tooltip("What the nurse hears when the bell rings, shown in the end-of-shift summary. Keep it to what a person on the ward could notice, not the diagnosis.")]
+    [Tooltip("What the nurse hears when the bell rings, shown in the notice and the end-of-shift summary. Keep it to what a person on the ward could notice, not the diagnosis.")]
     public string hint;
     public SO_Patient patient;
 }

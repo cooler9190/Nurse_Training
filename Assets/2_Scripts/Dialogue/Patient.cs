@@ -297,7 +297,8 @@ public class Patient : MonoBehaviour
         interviewUI.SetShareLinePlaying(true);
         if (interviewController != null)
         {
-            interviewController.PlayLines(prompt.Lines, () => FinishPrompt(prompt));
+            // The choice buttons only sum the nurse's lines up, so the player reads each one before going on
+            interviewController.PlayLines(prompt.Lines, () => FinishPrompt(prompt), true);
             return;
         }
 

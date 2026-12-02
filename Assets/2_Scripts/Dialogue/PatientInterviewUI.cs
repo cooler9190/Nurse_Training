@@ -38,7 +38,8 @@ public class PatientInterviewUI : MonoBehaviour
 
     const int AbcdeCount = 5;
     // Same fan as the cue hand on the hypothesis screen.
-    const float HandCardSpacing = 130f;
+    // A card's width plus a small gap, so diagnosis cards do not cover each other's text
+    const float HandCardSpacing = 206f;
     const float MaxHandSpread = 1000f;
     const float HandTilt = 4f;
     const float HandArc = 8f;
