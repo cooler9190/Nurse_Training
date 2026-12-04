@@ -209,6 +209,31 @@
     color: rgb(18, 56, 74);
 }
 
+/* Leaves the room for the head nurse and comes back to this patient later. Right of the ward clock */
+.pause-button {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    margin: 0 0 0 480px;
+    width: 130px;
+    height: 44px;
+    background-color: rgb(18, 72, 92);
+    color: rgb(245, 250, 252);
+    font-size: 16px;
+    -unity-font-style: bold;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: rgb(122, 168, 186);
+}
+
+.pause-button:hover {
+    background-color: rgb(30, 96, 120);
+}
+
+.pause-button:disabled {
+    opacity: 0.45;
+}
+
 /* Frustration meter: a bar that fills and changes colour as the patient gets more frustrated */
 .fm-meter {
     position: absolute;

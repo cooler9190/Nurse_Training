@@ -1,0 +1,60 @@
+/* The head nurse's office. The dialogue box and the choice buttons use PatientInterview.uss */
+.office-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+}
+
+.office-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(196, 214, 222);
+    background-image: url("project://database/Assets/9_Sprites/1_UI/Characters/HospitalBackground.png?fileID=21300000&guid=4ee0804ede0f41842932213df0c14741&type=3#HospitalBackground");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+/* Where her picture goes. Without one it is a plain box with her name */
+.office-portrait {
+    position: absolute;
+    left: 800px;
+    bottom: 0;
+    width: 570px;
+    height: 880px;
+    justify-content: center;
+    align-items: center;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.office-portrait-label {
+    color: rgb(18, 56, 74);
+    font-size: 28px;
+    -unity-font-style: bold;
+    padding: 18px 28px;
+    background-color: rgba(255, 255, 255, 0.55);
+    border-radius: 8px;
+}
+
+.office-choice-panel {
+    position: absolute;
+    left: 24px;
+    top: 24px;
+}
+
+.office-note {
+    color: rgb(18, 56, 74);
+    font-size: 14px;
+    white-space: normal;
+    margin-top: 6px;
+}
+
+.office-dialogue {
+    position: absolute;
+    left: 30px;
+    bottom: 24px;
+}

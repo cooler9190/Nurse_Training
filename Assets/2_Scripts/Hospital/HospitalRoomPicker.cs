@@ -14,6 +14,8 @@ public class HospitalRoomPicker : MonoBehaviour
     HospitalLabel[] labels = new HospitalLabel[0];
     PatientRoom[] rooms = new PatientRoom[0];
     PatientRoom hovered;
+    HeadNurseOffice hoveredOffice;
+    HeadNurse headNurse;
     string notice;
     float noticeUntil;
     int lastScreenWidth;
@@ -36,6 +38,8 @@ public class HospitalRoomPicker : MonoBehaviour
             labels = hospitalRoot.GetComponentsInChildren<HospitalLabel>(true);
             rooms = hospitalRoot.GetComponentsInChildren<PatientRoom>(true);
         }
+
+        headNurse = FindAnyObjectByType<HeadNurse>(FindObjectsInactive.Include);
     }
 
     bool AnyRoomCalling()
@@ -82,6 +86,7 @@ public class HospitalRoomPicker : MonoBehaviour
         if (Blocked || (interviewController != null && interviewController.IsPlaying))
         {
             SetHovered(null);
+            SetHoveredOffice(null);
             return;
         }
 
@@ -93,11 +98,41 @@ public class HospitalRoomPicker : MonoBehaviour
         Vector3 world = viewCamera.ScreenToWorldPoint(screenPosition);
         Collider2D hit = Physics2D.OverlapPoint(world);
         PatientRoom room = hit != null ? hit.GetComponentInParent<PatientRoom>() : null;
+        HeadNurseOffice office = hit != null ? hit.GetComponentInParent<HeadNurseOffice>() : null;
         SetHovered(room);
+        SetHoveredOffice(office);
 
         if (pressed && room != null)
         {
             Select(room);
+        }
+        else if (pressed && office != null)
+        {
+            GameAudio.PlayClick();
+            SetHoveredOffice(null);
+            if (headNurse != null)
+            {
+                headNurse.EnterOffice();
+            }
+        }
+    }
+
+    void SetHoveredOffice(HeadNurseOffice office)
+    {
+        if (hoveredOffice == office)
+        {
+            return;
+        }
+
+        if (hoveredOffice != null)
+        {
+            hoveredOffice.SetHovered(false);
+        }
+
+        hoveredOffice = office;
+        if (hoveredOffice != null)
+        {
+            hoveredOffice.SetHovered(true);
         }
     }
 
@@ -217,7 +252,8 @@ public class HospitalRoomPicker : MonoBehaviour
             Vector3 screen = viewCamera.WorldToScreenPoint(label.WorldPosition);
             Vector2 size = labelStyle.CalcSize(new GUIContent(label.Text));
             Rect rect = new Rect(screen.x - (size.x * 0.5f) - 8f, Screen.height - screen.y - (size.y * 0.5f) - 4f, size.x + 16f, size.y + 8f);
-            bool isHovered = hovered != null && label.gameObject == hovered.gameObject;
+            bool isHovered = (hovered != null && label.gameObject == hovered.gameObject)
+                || (hoveredOffice != null && label.gameObject == hoveredOffice.gameObject);
             GUI.color = isHovered ? new Color(1f, 0.9f, 0.45f, 1f) : Color.white;
             GUI.Box(rect, GUIContent.none);
             GUI.color = Color.white;
@@ -233,7 +269,7 @@ public class HospitalRoomPicker : MonoBehaviour
 
         float barHeight = hintStyle.fontSize * 2.2f;
         GUI.Box(new Rect(0f, Screen.height - barHeight, Screen.width, barHeight), GUIContent.none);
-        string hint = AnyRoomCalling() ? "A room is calling the nurse. Click the blinking room" : "Click a patient room to begin the examination";
+        string hint = AnyRoomCalling() ? "A room is calling the nurse. Click the blinking room" : "Click a patient room to begin the examination, or the head nurse's office for a hint";
         GUI.Label(new Rect(0f, Screen.height - barHeight, Screen.width, barHeight), hint, hintStyle);
 
         if (!string.IsNullOrEmpty(notice) && Time.unscaledTime < noticeUntil)

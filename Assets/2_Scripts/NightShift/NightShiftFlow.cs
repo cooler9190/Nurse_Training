@@ -27,6 +27,7 @@ public class NightShiftFlow : MonoBehaviour
     [SerializeField] HandoverFlow handover;
     [SerializeField] NightShiftScreenUI screen;
     [SerializeField] HospitalRoomPicker picker;
+    [SerializeField] HeadNurse headNurse;
     [Tooltip("The hospital map, brought back when an interview ends.")]
     [SerializeField] GameObject hospitalRoot;
 
@@ -54,6 +55,7 @@ public class NightShiftFlow : MonoBehaviour
         if (handover == null) { handover = FindAnyObjectByType<HandoverFlow>(FindObjectsInactive.Include); }
         if (screen == null) { screen = FindAnyObjectByType<NightShiftScreenUI>(FindObjectsInactive.Include); }
         if (picker == null) { picker = FindAnyObjectByType<HospitalRoomPicker>(FindObjectsInactive.Include); }
+        if (headNurse == null) { headNurse = FindAnyObjectByType<HeadNurse>(FindObjectsInactive.Include); }
         rooms = FindObjectsByType<PatientRoom>(FindObjectsInactive.Include);
         BuildProgress();
     }
@@ -200,10 +202,42 @@ public class NightShiftFlow : MonoBehaviour
         return null;
     }
 
+    /// <summary>Every patient who calls during the shift, whether the call has rung or not.</summary>
+    public IEnumerable<SO_Patient> CallPatients
+    {
+        get
+        {
+            if (shift != null)
+            {
+                foreach (NightCall call in shift.calls)
+                {
+                    if (call != null && call.patient != null)
+                    {
+                        yield return call.patient;
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Adds the patients whose call is ringing and not handed over yet.</summary>
+    public void GetWaitingPatients(List<SO_Patient> into)
+    {
+        for (int i = 0; progress != null && shift != null && i < shift.calls.Count; i++)
+        {
+            NightCall call = shift.calls[i];
+            if (call != null && call.patient != null && progress.IsRinging(i) && !progress.IsDone(i) && !into.Contains(call.patient))
+            {
+                into.Add(call.patient);
+            }
+        }
+    }
+
     // True when the player is on the map, no call is waiting for them and there is still a call to come
     bool IsIdle()
     {
-        if (!onMap || progress.IsOver)
+        // Talking to the head nurse takes the time it takes
+        if (!onMap || progress.IsOver || (headNurse != null && headNurse.IsInOffice))
         {
             return false;
         }
@@ -483,6 +517,8 @@ public class NightShiftFlow : MonoBehaviour
 
         onMap = false;
         summarySeen = true;
+        // The summary covers the map, so the head nurse's office closes without freeing it
+        if (headNurse != null) { headNurse.LeaveOffice(false); }
         BlockMap(true);
         screen.HideNotice();
         screen.ShowSummary(shift.shiftName, progress.AveragePercent, progress.AverageLevel, BuildCards(), progress.IsOver);

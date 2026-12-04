@@ -43,6 +43,8 @@ public sealed class SharedDecisionSession
 
     public int Frustration => frustration;
     public bool HasLeft { get; private set; }
+    /// <summary>True once the team talk has been played, or skipped because none is written.</summary>
+    public bool TeamTalkDone => teamTalkDone;
     /// <summary>True from the first choice of a talk until it is finished or cancelled.</summary>
     public bool IsInProgress => step != Step.Idle;
     /// <summary>True while the team talk choices are waiting for an answer.</summary>
@@ -85,6 +87,94 @@ public sealed class SharedDecisionSession
         closed = false;
         script = null;
         patientName = null;
+    }
+
+    /// <summary>
+    /// Drops whatever talk is open, because the player left the room. Decisions and frustration stay. An
+    /// unfinished team talk counts as not played, so it can be started again.
+    /// </summary>
+    public void Interrupt()
+    {
+        if (HasLeft || step == Step.Walkout)
+        {
+            return;
+        }
+
+        ClearActive();
+    }
+
+    /// <summary>Everything decided so far, to be saved and handed back to <see cref="Restore"/>.</summary>
+    public SharedDecisionState Snapshot()
+    {
+        SharedDecisionState state = new SharedDecisionState
+        {
+            frustration = frustration,
+            teamTalkDone = teamTalkDone,
+            hasLeft = HasLeft,
+            closed = closed
+        };
+        state.sharedIds.AddRange(sharedIds);
+        state.decidedIds.AddRange(decidedIds);
+        foreach (KeyValuePair<string, TreatmentOption> pair in chosenTreatments)
+        {
+            state.chosenDiagnosisIds.Add(pair.Key);
+            state.chosenTreatmentTitles.Add(pair.Value != null ? pair.Value.title : string.Empty);
+        }
+
+        return state;
+    }
+
+    /// <summary>Puts a saved state back, for the same patient. A null state starts from nothing.</summary>
+    public void Restore(SharedDecisionState state, SO_Patient patient)
+    {
+        Reset();
+        if (patient != null)
+        {
+            script = patient.sharedDecision;
+            patientName = patient.patientDisplayName;
+        }
+
+        if (state == null)
+        {
+            return;
+        }
+
+        frustration = state.frustration;
+        teamTalkDone = state.teamTalkDone;
+        HasLeft = state.hasLeft;
+        closed = state.closed;
+        sharedIds.UnionWith(state.sharedIds);
+        decidedIds.UnionWith(state.decidedIds);
+        for (int i = 0; i < state.chosenDiagnosisIds.Count && i < state.chosenTreatmentTitles.Count; i++)
+        {
+            chosenTreatments[state.chosenDiagnosisIds[i]] = FindTreatment(patient, state.chosenDiagnosisIds[i], state.chosenTreatmentTitles[i]);
+        }
+    }
+
+    static TreatmentOption FindTreatment(SO_Patient patient, string diagnosisId, string title)
+    {
+        if (patient == null || patient.diagnoses == null || string.IsNullOrEmpty(title))
+        {
+            return null;
+        }
+
+        foreach (Diagnosis diagnosis in patient.diagnoses)
+        {
+            if (diagnosis == null || diagnosis.id != diagnosisId || diagnosis.sharedDecision == null || diagnosis.sharedDecision.treatments == null)
+            {
+                continue;
+            }
+
+            foreach (TreatmentOption treatment in diagnosis.sharedDecision.treatments)
+            {
+                if (treatment != null && treatment.title == title)
+                {
+                    return treatment;
+                }
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Drops the diagnosis currently being discussed. The team talk, results and frustration stay.</summary>
@@ -380,12 +470,12 @@ public sealed class SharedDecisionSession
     }
 
     // A choice button only sums up what the nurse will say; the whole line is spoken on the dialogue board
-    static string ChoiceText(ApproachTalk approach)
+    public static string ChoiceText(ApproachTalk approach)
     {
         return string.IsNullOrWhiteSpace(approach.choiceLabel) ? Shorten(approach.nurseLine) : approach.choiceLabel.Trim();
     }
 
-    static string ChoiceText(TreatmentOption treatment)
+    public static string ChoiceText(TreatmentOption treatment)
     {
         return string.IsNullOrWhiteSpace(treatment.choiceLabel) ? $"Suggest: {treatment.title.Trim()}" : treatment.choiceLabel.Trim();
     }
@@ -496,4 +586,19 @@ public sealed class SharePrompt
     public string DiagnosisId;
     public bool Shared;
     public TreatmentOption Chosen;
+}
+
+/// <summary>What a <see cref="SharedDecisionSession"/> knows, in a form that can be saved with the patient's progress.</summary>
+[System.Serializable]
+public class SharedDecisionState
+{
+    public int frustration = ShareFrustration.Start;
+    public bool teamTalkDone;
+    public bool hasLeft;
+    public bool closed;
+    public List<string> sharedIds = new List<string>();
+    public List<string> decidedIds = new List<string>();
+    public List<string> chosenDiagnosisIds = new List<string>();
+    // Same order as the ids above; empty when every treatment was refused
+    public List<string> chosenTreatmentTitles = new List<string>();
 }
