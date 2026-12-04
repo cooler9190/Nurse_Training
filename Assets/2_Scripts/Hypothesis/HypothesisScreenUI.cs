@@ -130,6 +130,16 @@ public class HypothesisScreenUI : MonoBehaviour
         OnClosed?.Invoke();
     }
 
+    /// <summary>Puts a saved cue ranking back. The cards are built the next time the screen opens.</summary>
+    public void RestoreRanking(IReadOnlyList<string> cueIds)
+    {
+        ResetRanking();
+        for (int i = 0; cueIds != null && i < cueIds.Count; i++)
+        {
+            rankedIds.Add(cueIds[i]);
+        }
+    }
+
     /// <summary>Forgets the cue ranking.</summary>
     public void ResetRanking()
     {

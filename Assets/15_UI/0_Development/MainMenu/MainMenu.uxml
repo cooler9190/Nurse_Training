@@ -1,0 +1,40 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="MainMenu.uss" />
+    <ui:VisualElement name="menu-root" class="menu-root">
+        <ui:VisualElement name="menu-background" class="menu-background" picking-mode="Ignore" />
+        <ui:VisualElement name="menu-lockup" class="menu-lockup" picking-mode="Ignore" />
+        <ui:VisualElement name="menu-clock" class="menu-clock" picking-mode="Ignore">
+            <ui:Label text="23:00" class="menu-clock-time" picking-mode="Ignore" />
+            <ui:VisualElement class="menu-clock-track" picking-mode="Ignore">
+                <ui:VisualElement class="menu-clock-fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="menu-buttons" class="menu-buttons">
+            <ui:Button name="menu-play" text="Play" class="menu-button menu-button--1" />
+            <ui:Button name="menu-options" text="Options" class="menu-button menu-button--2" />
+            <ui:Button name="menu-credits" text="Credits" class="menu-button menu-button--3" />
+            <ui:Button name="menu-quit" text="Quit" class="menu-button menu-button--4" />
+        </ui:VisualElement>
+        <ui:Label name="menu-footer" text="Clinical reasoning training for nurses" class="menu-footer" picking-mode="Ignore" />
+        <ui:VisualElement name="menu-dim" class="menu-dim" />
+        <ui:VisualElement name="menu-options-panel" class="menu-panel">
+            <ui:Label text="Options" class="menu-panel-title" />
+            <ui:VisualElement class="menu-row">
+                <ui:Label text="Volume" class="menu-row-label" />
+                <ui:Slider name="menu-volume" low-value="0" high-value="100" value="100" class="menu-slider" />
+                <ui:Label name="menu-volume-value" text="100%" class="menu-row-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="menu-row">
+                <ui:Label text="Full screen" class="menu-row-label" />
+                <ui:Toggle name="menu-fullscreen" class="menu-toggle" />
+            </ui:VisualElement>
+            <ui:Button name="menu-options-back" text="Back" class="menu-panel-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="menu-credits-panel" class="menu-panel">
+            <ui:Label text="Credits" class="menu-panel-title" />
+            <ui:VisualElement name="menu-credits-text" class="menu-credits-text" />
+            <ui:Button name="menu-credits-back" text="Back" class="menu-panel-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="menu-fade" class="menu-fade" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

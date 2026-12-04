@@ -35,6 +35,8 @@ public class PatientInterviewUI : MonoBehaviour
     public event Action<int> OnShareChoiceClicked;
     /// <summary>The dialogue panel was clicked, meaning "skip / show the full line".</summary>
     public event Action OnSkipRequested;
+    /// <summary>The Pause button was clicked: leave the room and come back to this patient later.</summary>
+    public event Action OnPauseClicked;
 
     const int AbcdeCount = 5;
     // Same fan as the cue hand on the hypothesis screen.
@@ -72,6 +74,7 @@ public class PatientInterviewUI : MonoBehaviour
     Button folderTab;
     Button cueInventoryButton;
     Button sharedDecisionButton;
+    Button pauseButton;
     VisualElement abcdeBar;
     readonly Button[] abcdeButtons = new Button[AbcdeCount];
     readonly Action[] abcdeHandlers = new Action[AbcdeCount];
@@ -401,6 +404,12 @@ public class PatientInterviewUI : MonoBehaviour
         {
             abcdeBar.SetEnabled(enabled);
         }
+
+        // Leaving in the middle of a line would cut it off
+        if (pauseButton != null)
+        {
+            pauseButton.SetEnabled(enabled);
+        }
     }
 
     /// <summary>
@@ -605,6 +614,11 @@ public class PatientInterviewUI : MonoBehaviour
         choiceList = choiceScroll != null ? choiceScroll.contentContainer : null;
         cueInventoryButton = bindRoot.Q<Button>("cue-inventory-button");
         sharedDecisionButton = bindRoot.Q<Button>("shared-decision-button");
+        pauseButton = bindRoot.Q<Button>("pause-button");
+        if (pauseButton != null)
+        {
+            pauseButton.clicked += HandlePauseClicked;
+        }
 
         abcdeBar = bindRoot.Q<VisualElement>("abcde-bar");
         for (int i = 0; i < AbcdeCount; i++)
@@ -674,6 +688,12 @@ public class PatientInterviewUI : MonoBehaviour
             sharedDecisionButton.clicked -= HandleSharedDecisionClicked;
         }
 
+        if (pauseButton != null)
+        {
+            pauseButton.clicked -= HandlePauseClicked;
+            pauseButton = null;
+        }
+
         for (int i = 0; i < AbcdeCount; i++)
         {
             if (abcdeButtons[i] != null)
@@ -732,6 +752,11 @@ public class PatientInterviewUI : MonoBehaviour
     void HandleSharedDecisionClicked()
     {
         OnSharedDecisionClicked?.Invoke();
+    }
+
+    void HandlePauseClicked()
+    {
+        OnPauseClicked?.Invoke();
     }
 
     void HandleDialoguePointerDown(PointerDownEvent evt)

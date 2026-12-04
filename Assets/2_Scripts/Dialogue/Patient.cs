@@ -41,6 +41,9 @@ public class Patient : MonoBehaviour
     readonly HashSet<string> recognizedIds = new HashSet<string>();
     readonly SharedDecisionSession session = new SharedDecisionSession();
     readonly List<Diagnosis> diagnosedHand = new List<Diagnosis>();
+    // The ranking the diagnosis cards came from, kept so the hand can be rebuilt when the player comes back
+    readonly List<string> diagnosedRanking = new List<string>();
+    bool hasDiagnosed;
     PatientProgress progress;
 
     public SO_Patient Profile => profile;
@@ -103,11 +106,19 @@ public class Patient : MonoBehaviour
             return;
         }
 
+        // Whoever the player was with is saved first, so that examination can be picked up again
+        if (profile != null && interviewController != null && interviewController.IsPlaying)
+        {
+            SaveExamination();
+        }
+
         profile = patientProfile;
         recognizedCues.Clear();
         recognizedIds.Clear();
         session.Reset();
         diagnosedHand.Clear();
+        diagnosedRanking.Clear();
+        hasDiagnosed = false;
 
         // Bring back what the player already found with this patient
         progress = PatientProgressStore.Get(profile);
@@ -131,14 +142,87 @@ public class Patient : MonoBehaviour
             interviewUI.SetCueNotes(recognizedCues);
         }
 
-        if (hypothesisScreen != null)
-        {
-            hypothesisScreen.ResetRanking();
-        }
+        RestoreExamination();
 
         if (interviewController != null)
         {
             interviewController.StartInterview(profile);
+        }
+    }
+
+    /// <summary>
+    /// Leaves the room with the examination saved: the cue ranking, the diagnosis cards and the shared decisions
+    /// so far. Going back in with <see cref="Begin"/> picks it up where it was left. Does nothing while a line
+    /// is being typed or once the patient has walked out.
+    /// </summary>
+    public void PauseExamination()
+    {
+        if (profile == null || interviewController == null || !interviewController.IsPlaying || InterviewIsBusy || session.HasLeft)
+        {
+            return;
+        }
+
+        SaveExamination();
+        interviewController.EndInterview();
+    }
+
+    /// <summary>Writes the part of the examination the interview controller does not keep into the patient's progress.</summary>
+    void SaveExamination()
+    {
+        if (profile == null)
+        {
+            return;
+        }
+
+        PatientProgress saved = PatientProgressStore.Get(profile);
+        // A talk that is still open is dropped, so it is started again from the beginning
+        session.Interrupt();
+        saved.rankedCueIds = hypothesisScreen != null ? new List<string>(hypothesisScreen.RankedCueIds) : new List<string>();
+        saved.diagnosed = hasDiagnosed;
+        saved.diagnosedCueIds = new List<string>(diagnosedRanking);
+        saved.shared = session.Snapshot();
+        PatientProgressStore.Save();
+    }
+
+    /// <summary>Puts back what <see cref="SaveExamination"/> saved for this patient, if anything.</summary>
+    void RestoreExamination()
+    {
+        session.Restore(progress != null ? progress.shared : null, profile);
+        if (hypothesisScreen != null)
+        {
+            hypothesisScreen.RestoreRanking(progress != null ? progress.rankedCueIds : null);
+        }
+
+        if (progress == null || !progress.diagnosed || interviewUI == null)
+        {
+            return;
+        }
+
+        hasDiagnosed = true;
+        diagnosedRanking.AddRange(progress.diagnosedCueIds);
+        List<RecognizedCue> ranked = new List<RecognizedCue>();
+        foreach (string id in progress.diagnosedCueIds)
+        {
+            RecognizedCue cue = recognizedCues.Find(c => c.Id == id);
+            if (!string.IsNullOrEmpty(cue.Id))
+            {
+                ranked.Add(cue);
+            }
+        }
+
+        List<RankedDiagnosis> results = DiagnosisRanker.Rank(ranked, profile.diagnoses);
+        foreach (RankedDiagnosis result in results)
+        {
+            if (result.Diagnosis != null)
+            {
+                diagnosedHand.Add(result.Diagnosis);
+            }
+        }
+
+        interviewUI.ShowDiagnosisHand(results, session.IsShared, session.ChosenTreatment, session.IsDecided);
+        if (session.TeamTalkDone && interviewUI.BeginSharedDecision())
+        {
+            interviewUI.SetFrustration(session.Frustration, true);
         }
     }
 
@@ -172,6 +256,7 @@ public class Patient : MonoBehaviour
                 interviewUI.OnSharedDecisionClicked += BeginSharedDecision;
                 interviewUI.OnDiagnosisDropped += HandleDiagnosisDropped;
                 interviewUI.OnShareChoiceClicked += HandleShareChoice;
+                interviewUI.OnPauseClicked += PauseExamination;
             }
             else
             {
@@ -180,6 +265,7 @@ public class Patient : MonoBehaviour
                 interviewUI.OnSharedDecisionClicked -= BeginSharedDecision;
                 interviewUI.OnDiagnosisDropped -= HandleDiagnosisDropped;
                 interviewUI.OnShareChoiceClicked -= HandleShareChoice;
+                interviewUI.OnPauseClicked -= PauseExamination;
             }
         }
 
@@ -225,6 +311,13 @@ public class Patient : MonoBehaviour
         }
 
         diagnosedHand.Clear();
+        hasDiagnosed = true;
+        diagnosedRanking.Clear();
+        if (hypothesisScreen != null)
+        {
+            diagnosedRanking.AddRange(hypothesisScreen.RankedCueIds);
+        }
+
         if (results != null)
         {
             for (int i = 0; i < results.Count; i++)
