@@ -94,9 +94,21 @@
     height: 70px;
 }
 
-.question-button:hover {
+.question-button:enabled:hover {
     background-color: rgba(196, 224, 232, 0);
     background-image: url("project://database/Assets/9_Sprites/1_UI/QuestionBoxSelect.png?fileID=21300000&guid=649590305d6ca30488da3dcbb98301cb&type=3#QuestionBoxSelect");
+}
+
+/* While a line is playing the questions can't be picked */
+.question-button:disabled,
+.question-button--asked {
+    opacity: 1;
+}
+
+.question-button:disabled {
+    background-color: rgba(90, 112, 124, 0);
+    color: rgb(70, 76, 80);
+    background-image: url("project://database/Assets/9_Sprites/1_UI/QuestionBoxDeselect.png?fileID=21300000&guid=eb5b3277da9f1b04c9d24e25b84dd582&type=3#QuestionBoxDeselect");
 }
 
 .question-button--asked {
@@ -105,44 +117,65 @@
     background-image: url("project://database/Assets/9_Sprites/1_UI/QuestionBoxDeselect.png?fileID=21300000&guid=eb5b3277da9f1b04c9d24e25b84dd582&type=3#QuestionBoxDeselect");
 }
 
+/* The notepad page in the bottom right corner (art 407 x 398); the bars start below its spiral */
 .abcde-bar {
-    flex-direction: row;
+    position: absolute;
+    right: 40px;
+    bottom: 0;
+    width: 407px;
+    height: 398px;
+    padding-top: 95px;
+    background-image: url("project://database/Assets/9_Sprites/1_UI/NotepadBox.png?fileID=2800000&guid=58ec0aed6810a1e479c5fd517c26b710&type=3#NotepadBox");
+    background-size: 100% 100%;
 }
 
+.abcde-bar:disabled {
+    opacity: 1;
+}
+
+/* Bar art is 205 x 55; each row's left margin in the UXML follows the slant of the page */
 .abcde-button {
-    width: 70px;
-    height: 70px;
-    margin: 0 0 0 8px;
-    padding: 0;
-    background-color: rgb(11, 96, 111);
-    color: rgb(245, 250, 252);
-    font-size: 25px;
-    -unity-font-style: bold;
-    border-radius: 4px;
-    border-width: 1px;
-    border-color: rgb(122, 168, 186);
-    border-top-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-left-width: 3px;
-    border-left-color: rgb(0, 0, 0);
-    border-right-color: rgb(0, 0, 0);
-    border-top-color: rgb(0, 0, 0);
-    border-bottom-color: rgb(0, 0, 0);
-    border-top-left-radius: 38px;
-    border-top-right-radius: 38px;
-    border-bottom-right-radius: 38px;
-    border-bottom-left-radius: 38px;
+    width: 186px;
+    height: 50px;
+    margin: 0 0 4px 0;
+    padding: 0 8px 0 56px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/9_Sprites/1_UI/ABCOption.png?fileID=21300000&guid=810bbe7e7359f0e4ab0688edf2ea28c3&type=3#ABCOption");
+    background-size: 100% 100%;
+    border-width: 0;
+    border-radius: 0;
+    color: rgb(22, 44, 58);
+    font-size: 18px;
+    -unity-font-style: bold-italic;
+    -unity-text-align: middle-left;
 }
 
-.abcde-button:hover {
-    background-color: rgb(53, 234, 198);
-    color: rgb(0, 0, 0);
+.abcde-button:enabled:hover {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/9_Sprites/1_UI/ABCSelect.png?fileID=21300000&guid=a1608fc452d6ba8438aa652709d32480&type=3#ABCSelect");
 }
 
+/* Examined steps, and every step while a line is playing */
+.abcde-button:disabled,
 .abcde-button--examined {
-    background-color: rgb(90, 112, 124);
-    color: rgb(210, 220, 226);
+    opacity: 1;
+    color: rgb(70, 76, 80);
+    background-image: url("project://database/Assets/9_Sprites/1_UI/ABCDeselect.png?fileID=21300000&guid=1cb805f2332b2744e818ad11aab281a5&type=3#ABCDeselect");
+}
+
+/* Sits over the circle at the left end of the bar art */
+.abcde-letter {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 50px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    color: rgb(255, 255, 255);
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
 }
 
 .cue-inventory-button {
@@ -330,21 +363,31 @@
     border-width: 1px;
 }
 
+/* The open file is full screen; its contents sit in a centred column so each label stays near its value */
+.folder-panel .panel-title,
+.folder-content,
+.folder-hand {
+    width: 100%;
+    max-width: 960px;
+    align-self: center;
+}
+
 .folder-panel .panel-title {
     flex-shrink: 0;
-    margin: 20px 80px 12px 24px;
+    margin: 24px 0 12px 0;
+    font-size: 24px;
 }
 
 .folder-content {
     flex-grow: 1;
     min-height: 0;
-    margin: 0 24px 8px 24px;
+    margin: 0 0 8px 0;
 }
 
 .folder-hand {
     height: 310px;
     flex-shrink: 0;
-    margin: 0 24px;
+    margin: 0;
     position: relative;
 }
 
@@ -352,7 +395,7 @@
     flex-direction: row;
     justify-content: center;
     flex-shrink: 0;
-    margin: 8px 24px 150px 24px;
+    margin: 8px 24px 24px 24px;
 }
 
 .folder-actions > .folder-action-button {
@@ -412,6 +455,7 @@
     color: rgb(245, 250, 252);
     font-size: 14px;
     -unity-font-style: bold;
+    -unity-text-align: middle-center;
     background-size: 70% 70%;
     border-radius: 8px 0 0 8px;
     border-width: 1px;
@@ -434,20 +478,21 @@
 .folder-row {
     flex-direction: row;
     justify-content: space-between;
-    padding: 3px 0;
+    align-items: center;
+    padding: 6px 0;
     border-bottom-width: 1px;
     border-color: rgba(122, 168, 186, 0.35);
 }
 
 .folder-label {
     color: rgb(170, 200, 212);
-    font-size: 14px;
+    font-size: 18px;
     margin-right: 12px;
 }
 
 .folder-value {
     color: rgb(232, 244, 248);
-    font-size: 14px;
+    font-size: 18px;
     -unity-font-style: bold;
     -unity-text-align: middle-right;
     white-space: normal;
@@ -460,14 +505,14 @@
 
 .folder-section-title {
     color: rgb(170, 200, 212);
-    font-size: 14px;
+    font-size: 18px;
     margin-top: 12px;
     margin-bottom: 4px;
 }
 
 .folder-note {
     color: rgb(232, 244, 248);
-    font-size: 14px;
+    font-size: 18px;
     white-space: normal;
     margin-bottom: 4px;
 }

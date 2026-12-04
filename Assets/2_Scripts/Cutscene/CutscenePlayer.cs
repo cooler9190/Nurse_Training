@@ -10,7 +10,8 @@ using UnityEngine.UIElements;
 /// Plays visual novel style cutscenes (<see cref="SO_Cutscene"/>) on a full-screen overlay, such as the intro
 /// and the tutorial at the start of the game.
 /// <para>
-/// How it works: each line shows its speaker's name and portrait, is typed out letter by letter and voiced
+/// How it works: each line shows its speaker's name and portrait (a speaker without one keeps the last
+/// portrait up, a narrator line hides it), is typed out letter by letter and voiced
 /// with the speaker's FMOD event, the same way the patient interview does it. Clicking the dialogue box while
 /// a line is typing shows it in full; clicking again moves on. Skip ends every remaining cutscene at once.
 /// The overlay sits above the other screens and takes all clicks, so nothing underneath can be used until it
@@ -36,6 +37,7 @@ public class CutscenePlayer : MonoBehaviour
     VisualElement background;
     VisualElement portrait;
     VisualElement dialogue;
+    VisualElement nameplate;
     Label speakerName;
     Label dialogueText;
     Label continueHint;
@@ -102,7 +104,7 @@ public class CutscenePlayer : MonoBehaviour
         isPlaying = true;
         advanceRequested = false;
         warnedInvalidVoice = false;
-        speakerName.text = string.Empty;
+        SetSpeakerName(null);
         dialogueText.text = string.Empty;
         SetContinueHintVisible(false);
         SetPortrait(null);
@@ -161,11 +163,16 @@ public class CutscenePlayer : MonoBehaviour
                 if (!backgroundShown)
                 {
                     SetBackground(cutscene.background);
+                    SetPortrait(null);
                     backgroundShown = true;
                 }
 
-                speakerName.text = line.speaker != null ? line.speaker.displayName : string.Empty;
-                SetPortrait(line.Portrait);
+                SetSpeakerName(line.speaker != null ? line.speaker.displayName : null);
+                // A speaker without a portrait, such as the player, keeps the last portrait on screen
+                if (line.Portrait != null || line.speaker == null)
+                {
+                    SetPortrait(line.Portrait);
+                }
                 yield return TypeLine(line);
                 waitBeforeNext = true;
             }
@@ -270,6 +277,17 @@ public class CutscenePlayer : MonoBehaviour
         complete?.Invoke();
     }
 
+    /// <summary>Shows the name plate with <paramref name="name"/>, or hides it for a narrator line.</summary>
+    void SetSpeakerName(string name)
+    {
+        bool hasName = !string.IsNullOrWhiteSpace(name);
+        speakerName.text = hasName ? name : string.Empty;
+        if (nameplate != null)
+        {
+            nameplate.style.display = hasName ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+    }
+
     void SetPortrait(Sprite sprite)
     {
         if (portrait == null)
@@ -323,6 +341,7 @@ public class CutscenePlayer : MonoBehaviour
         background = documentRoot.Q<VisualElement>("cutscene-background");
         portrait = documentRoot.Q<VisualElement>("cutscene-portrait");
         dialogue = documentRoot.Q<VisualElement>("cutscene-dialogue");
+        nameplate = documentRoot.Q<VisualElement>("cutscene-nameplate");
         speakerName = documentRoot.Q<Label>("cutscene-name");
         dialogueText = documentRoot.Q<Label>("cutscene-text");
         continueHint = documentRoot.Q<Label>("cutscene-continue");

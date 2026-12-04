@@ -863,6 +863,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   patient: {fileID: 11400000, guid: 5e2a9c6d0f7b1a4c6e9d1f3a5b8c0d81, type: 2}
   hoverHighlight: {fileID: 1000258}
+  requiresCall: 0
+  blinksPerSecond: 1.5
+  callColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!1 &1000139
 GameObject:
   m_ObjectHideFlags: 0
@@ -2567,6 +2570,8 @@ MonoBehaviour:
   patient: {fileID: 11400000, guid: eb13f27569964c3786f8861c9f478d1b, type: 2}
   hoverHighlight: {fileID: 1000383}
   requiresCall: 1
+  blinksPerSecond: 1.5
+  callColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!1 &1000264
 GameObject:
   m_ObjectHideFlags: 0
@@ -12935,7 +12940,7 @@ MonoBehaviour:
   interviewUI: {fileID: 700000004}
   playerDisplayName: You
   textSpeedMultiplier: 1
-  playerLineHold: 0.35
+  playerTextSpeed: 0.015
 --- !u!114 &700000006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16558,6 +16563,78 @@ Grid:
   m_CellGap: {x: 0, y: 0, z: 0}
   m_CellLayout: 0
   m_CellSwizzle: 0
+--- !u!1 &1850432841
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1850432843}
+  - component: {fileID: 1850432842}
+  - component: {fileID: 1850432844}
+  m_Layer: 0
+  m_Name: Cutscene
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1850432842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850432841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 41388cc7ccd074444b6c3b98ee51108d, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 6acdcf4f1139c7841b3df7748c124e71, type: 3}
+  m_SortingOrder: 1000
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1850432843
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850432841}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0, y: -0, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1850432844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850432841}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20b3a2b350281b049b1c2155d3adb466, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutscenePlayer
+  playOnStart:
+  - {fileID: 11400000, guid: f4d0142b0612d4b4c90f375c08fa87e7, type: 2}
+  textSpeedMultiplier: 1
+  narratorTextSpeed: 0.02
 --- !u!1 &1980041486
 GameObject:
   m_ObjectHideFlags: 0
@@ -17546,8 +17623,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83ed6f79b71501b4cb64826726779822, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HypothesisScreenUI
-  handCardSpacing: 130
-  maxHandSpread: 1000
+  cardSpacing: 176
+  handWidthLimit: 1500
   handTilt: 4
   handArc: 8
 --- !u!1 &2400000001
@@ -17735,6 +17812,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5970f6f922e4fe9bddeabc4bb130de0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NightShiftScreenUI
+  noticeSeconds: 8
 --- !u!1 &2500000005
 GameObject:
   m_ObjectHideFlags: 0
@@ -17784,6 +17862,7 @@ MonoBehaviour:
   controller: {fileID: 700000005}
   handover: {fileID: 2400000007}
   screen: {fileID: 2500000004}
+  picker: {fileID: 0}
   hospitalRoot: {fileID: 1000001}
 --- !u!1 &2600000001
 GameObject:
@@ -18121,3 +18200,4 @@ SceneRoots:
   - {fileID: 1697705439}
   - {fileID: 2500000002}
   - {fileID: 2500000006}
+  - {fileID: 1850432843}

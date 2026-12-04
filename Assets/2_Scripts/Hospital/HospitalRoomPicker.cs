@@ -7,6 +7,7 @@ public class HospitalRoomPicker : MonoBehaviour
     [SerializeField] GameObject hospitalRoot;
     [SerializeField] Patient patient;
     [SerializeField] PatientInterviewController interviewController;
+    [SerializeField] CutscenePlayer cutscene;
     [SerializeField] Vector2 worldCenter;
     [SerializeField] Vector2 worldSize = new Vector2(36f, 28f);
     [SerializeField] float noticeSeconds = 2.5f;
@@ -24,11 +25,19 @@ public class HospitalRoomPicker : MonoBehaviour
     /// <summary>True while a full-screen card covers the map: rooms cannot be hovered or clicked and their names are hidden.</summary>
     public bool Blocked { get; set; }
 
+    // IMGUI draws above every UI Toolkit screen, so the labels must hide themselves under a cutscene
+    bool CutscenePlaying => cutscene != null && cutscene.IsPlaying;
+
     void Awake()
     {
         if (viewCamera == null)
         {
             viewCamera = Camera.main;
+        }
+
+        if (cutscene == null)
+        {
+            cutscene = FindAnyObjectByType<CutscenePlayer>(FindObjectsInactive.Include);
         }
 
         if (hospitalRoot != null)
@@ -79,7 +88,7 @@ public class HospitalRoomPicker : MonoBehaviour
             FitCamera();
         }
 
-        if (Blocked || (interviewController != null && interviewController.IsPlaying))
+        if (Blocked || CutscenePlaying || (interviewController != null && interviewController.IsPlaying))
         {
             SetHovered(null);
             return;
@@ -200,12 +209,15 @@ public class HospitalRoomPicker : MonoBehaviour
 
     void OnGUI()
     {
-        if (Blocked || viewCamera == null || hospitalRoot == null || !hospitalRoot.activeInHierarchy)
+        if (Blocked || CutscenePlaying || viewCamera == null || hospitalRoot == null || !hospitalRoot.activeInHierarchy)
         {
             return;
         }
 
         EnsureStyles();
+        // Spacing follows the font, which follows the screen height, so the labels keep their proportions at any size
+        float padX = labelStyle.fontSize * 0.3f;
+        float padY = labelStyle.fontSize * 0.15f;
         for (int i = 0; i < labels.Length; i++)
         {
             HospitalLabel label = labels[i];
@@ -216,7 +228,7 @@ public class HospitalRoomPicker : MonoBehaviour
 
             Vector3 screen = viewCamera.WorldToScreenPoint(label.WorldPosition);
             Vector2 size = labelStyle.CalcSize(new GUIContent(label.Text));
-            Rect rect = new Rect(screen.x - (size.x * 0.5f) - 8f, Screen.height - screen.y - (size.y * 0.5f) - 4f, size.x + 16f, size.y + 8f);
+            Rect rect = new Rect(screen.x - (size.x * 0.5f) - padX, Screen.height - screen.y - (size.y * 0.5f) - padY, size.x + (padX * 2f), size.y + (padY * 2f));
             bool isHovered = hovered != null && label.gameObject == hovered.gameObject;
             GUI.color = isHovered ? new Color(1f, 0.9f, 0.45f, 1f) : Color.white;
             GUI.Box(rect, GUIContent.none);
@@ -238,7 +250,7 @@ public class HospitalRoomPicker : MonoBehaviour
 
         if (!string.IsNullOrEmpty(notice) && Time.unscaledTime < noticeUntil)
         {
-            Rect noticeRect = new Rect(0f, 12f, Screen.width, barHeight);
+            Rect noticeRect = new Rect(0f, hintStyle.fontSize * 0.5f, Screen.width, barHeight);
             GUI.Box(new Rect(Screen.width * 0.25f, noticeRect.y, Screen.width * 0.5f, barHeight), GUIContent.none);
             GUI.Label(noticeRect, notice, hintStyle);
         }
@@ -248,8 +260,9 @@ public class HospitalRoomPicker : MonoBehaviour
     {
         const string text = "NURSE CALL";
         Vector2 size = labelStyle.CalcSize(new GUIContent(text));
-        float width = Mathf.Max(labelRect.width, size.x + 20f);
-        Rect badge = new Rect(labelRect.center.x - (width * 0.5f), labelRect.y - labelRect.height - 6f, width, labelRect.height);
+        float width = Mathf.Max(labelRect.width, size.x + (labelStyle.fontSize * 0.75f));
+        float gap = labelStyle.fontSize * 0.22f;
+        Rect badge = new Rect(labelRect.center.x - (width * 0.5f), labelRect.y - labelRect.height - gap, width, labelRect.height);
         GUI.color = Color.Lerp(new Color(0.45f, 0.08f, 0.08f, 1f), room.CallColor, room.CallPulse);
         GUI.DrawTexture(badge, Texture2D.whiteTexture);
         GUI.color = Color.white;

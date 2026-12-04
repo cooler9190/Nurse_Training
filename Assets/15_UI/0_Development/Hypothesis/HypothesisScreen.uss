@@ -4,6 +4,9 @@
     height: 100%;
     padding: 24px;
     background-color: rgb(12, 30, 42);
+    background-image: url("project://database/Assets/9_Sprites/1_UI/BaseBackground.png?fileID=21300000&guid=11b3bbe1d4a3f5c4f9ac1aea2fd415e3&type=3#BaseBackground");
+    /* Fills any screen shape without stretching the art */
+    background-size: cover;
 }
 
 .hypothesis-header {
@@ -26,12 +29,27 @@
     width: 190px;
 }
 
+/* Centred on the screen whatever is on either side of it (TitleBox art 510 x 63) */
+.hypothesis-titlebox {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 344px;
+    height: 42px;
+    margin-left: -172px;
+    margin-top: -21px;
+    justify-content: center;
+    background-image: url("project://database/Assets/9_Sprites/1_UI/TitleBox.png?fileID=21300000&guid=9f1c27e3e1e587f4aa1a9f306ddaed88&type=3#TitleBox");
+    background-size: 100% 100%;
+}
+
 .hypothesis-title {
+    margin: 0;
+    padding: 0;
     color: rgb(232, 244, 248);
     font-size: 24px;
     -unity-font-style: bold;
-    -unity-text-align: upper-center;
-    align-items: stretch;
+    -unity-text-align: middle-center;
 }
 
 .hypothesis-button {

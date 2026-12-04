@@ -19,38 +19,53 @@
     background-repeat: no-repeat;
 }
 
-/* Stands on the dialogue box; contain keeps the sprite's aspect ratio */
+/* Same size and place as the interview portrait (570 x 880 art), centred behind the dialogue box */
 .cutscene-portrait {
     position: absolute;
-    left: 6%;
-    bottom: 180px;
-    width: 38%;
-    height: 75%;
+    left: 50%;
+    bottom: 0;
+    width: 570px;
+    height: 880px;
+    margin-left: -285px;
     background-size: contain;
     background-repeat: no-repeat;
     background-position-x: center;
     background-position-y: bottom;
 }
 
+/* Same size as the interview dialogue box; the padding keeps the text inside the slanted edges of the art */
 .cutscene-dialogue {
     position: absolute;
-    left: 24px;
-    right: 24px;
+    left: 50%;
     bottom: 24px;
-    min-height: 180px;
-    padding: 16px 20px;
-    border-radius: 8px;
+    width: 1293px;
+    height: 250px;
+    margin-left: -646px;
+    padding: 35px 90px 50px 70px;
     background-color: rgba(255, 255, 255, 0);
     background-image: url("project://database/Assets/9_Sprites/1_UI/DialogueBox.png?fileID=21300000&guid=525b5044d8f101542ae01d64049f2d3f&type=3#DialogueBox");
+    background-size: 100% 100%;
+}
+
+/* Name plate on the top edge of the box, like the interview's (art 363 x 89) */
+.cutscene-nameplate {
+    position: absolute;
+    left: 90px;
+    top: -48px;
+    width: 272px;
+    height: 67px;
+    justify-content: center;
+    background-image: url("project://database/Assets/9_Sprites/1_UI/DialogueTitleBox.png?fileID=21300000&guid=f5c45b39b018ccf469b078c2a2c0b2b0&type=3#DialogueTitleBox");
+    background-size: 100% 100%;
 }
 
 .cutscene-name {
-    /* Narrator lines have no name; the line below must not move up under the name box */
-    min-height: 27px;
-    margin-bottom: 8px;
-    font-size: 20px;
+    margin: 0;
+    padding: 0 16px;
+    font-size: 22px;
     -unity-font-style: bold;
-    color: rgb(18, 56, 74);
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
 }
 
 .cutscene-text {
