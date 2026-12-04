@@ -10,9 +10,9 @@ using UnityEngine;
 /// question/answer exchange, and the ABCDE examination steps.
 /// <para>
 /// How it works: the UI (<see cref="PatientInterviewUI"/>) only reports clicks; this controller
-/// decides what happens. When the player picks a question, the player's line is typed and held briefly,
-/// then the patient's reply and any follow-up lines are played through <see cref="PlayLines"/>: each line is
-/// typed out letter by letter, voiced by its speaker, and waits for a click before the next one.
+/// decides what happens. When the player picks a question, the player's line, the patient's reply and any
+/// follow-up lines are played in turn: each line is typed out letter by letter, voiced by its speaker, and
+/// waits for a click before the next one.
 /// Clicking the dialogue panel while a line is typing shows it in full. After the reply, the question's cue
 /// (if any) is raised through <see cref="OnCueRecognized"/> and its follow-up questions are unlocked.
 /// Only one exchange can run at a time; input is disabled while <c>isBusy</c> is true.
@@ -35,8 +35,6 @@ public class PatientInterviewController : MonoBehaviour
     [SerializeField, Range(0.25f, 4f)] float textSpeedMultiplier = 1f;
     [Tooltip("Seconds between each typed character of the player's lines. Lower is faster.")]
     [SerializeField, Range(0.005f, 0.1f)] float playerTextSpeed = 0.015f;
-    [Tooltip("Seconds the player's chosen line stays on screen before the next line starts.")]
-    [SerializeField] float playerLineHold = 0.35f;
 
     SO_Patient interview;
     readonly HashSet<string> askedIds = new HashSet<string>();
@@ -335,9 +333,7 @@ public class PatientInterviewController : MonoBehaviour
     /// Plays <paramref name="lines"/> in order (see <see cref="PlayLinesRoutine"/>), then calls
     /// <paramref name="onComplete"/>. Input is blocked until the last line has been typed.
     /// </summary>
-    /// <param name="readChosenLine">True when the choice button only summed up the nurse's line, so a first nurse
-    /// line waits for a click like any other and the player can read it in full.</param>
-    public void PlayLines(IReadOnlyList<DialogueLine> lines, Action onComplete, bool readChosenLine = false)
+    public void PlayLines(IReadOnlyList<DialogueLine> lines, Action onComplete)
     {
         if (spokenLine != null)
         {
@@ -347,10 +343,10 @@ public class PatientInterviewController : MonoBehaviour
             interviewUI?.SetContinueHintVisible(false);
         }
 
-        spokenLine = StartCoroutine(PlayLinesThenComplete(lines, onComplete, readChosenLine));
+        spokenLine = StartCoroutine(PlayLinesThenComplete(lines, onComplete));
     }
 
-    IEnumerator PlayLinesThenComplete(IReadOnlyList<DialogueLine> lines, Action onComplete, bool readChosenLine)
+    IEnumerator PlayLinesThenComplete(IReadOnlyList<DialogueLine> lines, Action onComplete)
     {
         if (!isPlaying || interview == null || interviewUI == null)
         {
@@ -362,7 +358,7 @@ public class PatientInterviewController : MonoBehaviour
         isBusy = true;
         skipRequested = false;
         interviewUI.SetQuestionsEnabled(false);
-        yield return PlayLinesRoutine(lines, readChosenLine);
+        yield return PlayLinesRoutine(lines);
         isBusy = false;
         interviewUI.SetQuestionsEnabled(true);
         spokenLine = null;
@@ -370,12 +366,10 @@ public class PatientInterviewController : MonoBehaviour
     }
 
     /// <summary>
-    /// Types each line with its speaker's name and voice. A nurse line at the start is the choice the
-    /// player just clicked, so it moves on by itself after <c>playerLineHold</c> unless
-    /// <paramref name="readChosenLine"/> is set; every other line waits for a click on the dialogue box before the
-    /// next one. The last line stays on screen.
+    /// Types each line with its speaker's name and voice. Every line waits for a click on the dialogue box
+    /// before the next one. The last line stays on screen.
     /// </summary>
-    IEnumerator PlayLinesRoutine(IReadOnlyList<DialogueLine> lines, bool readChosenLine = false)
+    IEnumerator PlayLinesRoutine(IReadOnlyList<DialogueLine> lines)
     {
         if (lines == null)
         {
@@ -383,7 +377,6 @@ public class PatientInterviewController : MonoBehaviour
         }
 
         bool waitBeforeNext = false;
-        bool first = true;
         for (int i = 0; i < lines.Count; i++)
         {
             DialogueLine line = lines[i];
@@ -399,15 +392,7 @@ public class PatientInterviewController : MonoBehaviour
 
             interviewUI.SetSpeakerName(SpeakerName(line));
             yield return TypeLine(line.text.Trim(), VoiceFor(line));
-
-            bool chosenLine = !readChosenLine && first && line.speaker == DialogueSpeaker.Nurse;
-            if (chosenLine)
-            {
-                yield return Hold(playerLineHold);
-            }
-
-            waitBeforeNext = !chosenLine;
-            first = false;
+            waitBeforeNext = true;
         }
     }
 
@@ -422,17 +407,6 @@ public class PatientInterviewController : MonoBehaviour
 
         skipRequested = false;
         interviewUI.SetContinueHintVisible(false);
-    }
-
-    IEnumerator Hold(float seconds)
-    {
-        while (seconds > 0f && !skipRequested)
-        {
-            seconds -= Time.unscaledDeltaTime;
-            yield return null;
-        }
-
-        skipRequested = false;
     }
 
     string SpeakerName(DialogueLine line)

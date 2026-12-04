@@ -1,11 +1,11 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/15_UI/0_Development/Hypothesis/HypothesisScreen.uss?fileID=7433441132597879392&amp;guid=87453b93bb3b8434e9c7b2aa4a103b2a&amp;type=3#HypothesisScreen"/>
-    <ui:VisualElement name="hypothesis-screen" class="hypothesis-screen" style="background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/BaseBackground.png?fileID=21300000&amp;guid=11b3bbe1d4a3f5c4f9ac1aea2fd415e3&amp;type=3#BaseBackground&quot;);">
+    <ui:VisualElement name="hypothesis-screen" class="hypothesis-screen">
         <ui:VisualElement class="hypothesis-header">
             <ui:Button name="back-button" text="Back" class="hypothesis-button"/>
-            <ui:Image source="project://database/Assets/9_Sprites/1_UI/TitleBox.png?fileID=21300000&amp;guid=9f1c27e3e1e587f4aa1a9f306ddaed88&amp;type=3#TitleBox" style="width: 344px;">
-                <ui:Label name="hypothesis-title" text="Prioritise Hypotheses" class="hypothesis-title"/>
-            </ui:Image>
+            <ui:VisualElement name="hypothesis-titlebox" class="hypothesis-titlebox" picking-mode="Ignore">
+                <ui:Label name="hypothesis-title" text="Prioritise Hypotheses" class="hypothesis-title" picking-mode="Ignore"/>
+            </ui:VisualElement>
             <ui:VisualElement name="header-actions" class="header-actions">
                 <ui:VisualElement name="frustration-meter" class="frustration-meter" style="display: none;">
                     <ui:Label name="frustration-label" text="Frustration 20%" class="frustration-label"/>

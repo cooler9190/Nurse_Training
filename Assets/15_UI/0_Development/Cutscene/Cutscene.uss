@@ -1,0 +1,107 @@
+/* Covers every other screen and takes all clicks while a cutscene plays */
+.cutscene-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(6, 14, 20);
+    display: none;
+}
+
+.cutscene-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+/* Same size and place as the interview portrait (570 x 880 art), centred behind the dialogue box */
+.cutscene-portrait {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 570px;
+    height: 880px;
+    margin-left: -285px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position-x: center;
+    background-position-y: bottom;
+}
+
+/* Same size as the interview dialogue box; the padding keeps the text inside the slanted edges of the art */
+.cutscene-dialogue {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    width: 1293px;
+    height: 250px;
+    margin-left: -646px;
+    padding: 35px 90px 50px 70px;
+    background-color: rgba(255, 255, 255, 0);
+    background-image: url("project://database/Assets/9_Sprites/1_UI/DialogueBox.png?fileID=21300000&guid=525b5044d8f101542ae01d64049f2d3f&type=3#DialogueBox");
+    background-size: 100% 100%;
+}
+
+/* Name plate on the top edge of the box, like the interview's (art 363 x 89) */
+.cutscene-nameplate {
+    position: absolute;
+    left: 90px;
+    top: -48px;
+    width: 272px;
+    height: 67px;
+    justify-content: center;
+    background-image: url("project://database/Assets/9_Sprites/1_UI/DialogueTitleBox.png?fileID=21300000&guid=f5c45b39b018ccf469b078c2a2c0b2b0&type=3#DialogueTitleBox");
+    background-size: 100% 100%;
+}
+
+.cutscene-name {
+    margin: 0;
+    padding: 0 16px;
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+}
+
+.cutscene-text {
+    flex-grow: 1;
+    font-size: 20px;
+    color: rgb(255, 255, 255);
+    white-space: normal;
+}
+
+.cutscene-continue {
+    position: absolute;
+    right: 90px;
+    bottom: 28px;
+    font-size: 15px;
+    -unity-font-style: italic;
+    color: rgba(255, 255, 255, 0.75);
+    display: none;
+}
+
+.cutscene-skip {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 100px;
+    height: 40px;
+    margin: 0;
+    background-color: rgb(11, 96, 111);
+    color: rgb(245, 250, 252);
+    font-size: 16px;
+    -unity-font-style: bold;
+    border-radius: 4px;
+    border-width: 3px;
+    border-color: rgb(0, 0, 0);
+}
+
+.cutscene-skip:hover {
+    background-color: rgb(53, 234, 198);
+    color: rgb(0, 0, 0);
+}

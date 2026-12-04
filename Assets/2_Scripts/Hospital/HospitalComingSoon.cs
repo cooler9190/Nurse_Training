@@ -11,6 +11,9 @@ public class HospitalComingSoon : MonoBehaviour
 {
     [SerializeField] string text = "Coming soon";
     [SerializeField] Camera viewCamera;
+    [Tooltip("Its start card and summary block the map, so the label hides with the room names.")]
+    [SerializeField] HospitalRoomPicker picker;
+    [SerializeField] CutscenePlayer cutscene;
 
     SpriteRenderer shade;
     GUIStyle style;
@@ -23,12 +26,16 @@ public class HospitalComingSoon : MonoBehaviour
         {
             viewCamera = Camera.main;
         }
+
+        if (picker == null) { picker = FindAnyObjectByType<HospitalRoomPicker>(FindObjectsInactive.Include); }
+        if (cutscene == null) { cutscene = FindAnyObjectByType<CutscenePlayer>(FindObjectsInactive.Include); }
     }
 
-    // The room is a child of the hospital map, so this only runs while the map is showing
+    // The room is a child of the hospital map, so this only runs while the map is showing.
+    // IMGUI draws above every UI Toolkit screen, so it has to hide itself while one covers the map.
     void OnGUI()
     {
-        if (viewCamera == null || shade == null)
+        if (viewCamera == null || shade == null || (picker != null && picker.Blocked) || (cutscene != null && cutscene.IsPlaying))
         {
             return;
         }
