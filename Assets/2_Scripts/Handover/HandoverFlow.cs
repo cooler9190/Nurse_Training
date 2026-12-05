@@ -141,8 +141,8 @@ public class HandoverFlow : MonoBehaviour
 
         HandoverReport report = PriorityEvaluator.Evaluate(patient.Profile, patient.RecognizedCues, hypothesisScreen.RankedCueIds);
         SortDecisions(report, out List<string> unshared, out List<string> poorDecisions);
-        int hintsUsed = PatientProgressStore.Get(patient.Profile).hintsUsed;
-        ScoreBreakdown score = ScoreCalculator.Calculate(report, unshared, poorDecisions, examinationFailed, hintsUsed);
+        PatientProgress progress = PatientProgressStore.Get(patient.Profile);
+        ScoreBreakdown score = ScoreCalculator.Calculate(report, unshared, poorDecisions, examinationFailed, progress.hintsUsed, progress.hintPoints);
         handoverOpen = true;
         handoverScreen.Show(report, score);
         OnHandedOver?.Invoke(patient.Profile, score);

@@ -9,4 +9,7 @@ public static class ShareFrustration
     public const int Max = 100;
     /// <summary>At or below this the patient is calm enough to accept the recommended treatment.</summary>
     public const int CalmMax = 45;
+
+    /// <summary>Keeps a frustration value between 0 and <see cref="Max"/>.</summary>
+    public static int Clamp(int value) => value < 0 ? 0 : value > Max ? Max : value;
 }

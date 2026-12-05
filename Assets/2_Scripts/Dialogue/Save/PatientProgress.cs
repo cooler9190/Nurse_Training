@@ -23,13 +23,54 @@ public class PatientProgress
 
     // What the head nurse keeps track of
     public bool handedOver;
-    /// <summary>How many hints the player asked the head nurse for. Each one lowers the score at hand over.</summary>
+    /// <summary>How many hints the player asked the head nurse for.</summary>
     public int hintsUsed;
-    /// <summary>How many hints were given per <see cref="HintTopic"/>, so asking again gets a clearer hint.</summary>
-    public int[] hintLevels = new int[3];
+    /// <summary>The points the hints cost in total. They are taken off the score at hand over.</summary>
+    public int hintPoints;
+    /// <summary>How many hints were given for each mistake, so asking again gets a clearer hint (see <see cref="HintGenerator"/>).</summary>
+    public List<HintRecord> hintRecords = new List<HintRecord>();
 
     public bool HasProgress =>
         askedQuestionIds.Count > 0 || examinedLetters.Count > 0 || cues.Count > 0 || foundHotspotIds.Count > 0;
+
+    /// <summary>How many hints have been given for the mistake with this key.</summary>
+    public int HintsGiven(string key)
+    {
+        foreach (HintRecord record in hintRecords)
+        {
+            if (record.key == key)
+            {
+                return record.level;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>Notes that a hint was given for the mistake with this key and what it cost.</summary>
+    public void AddHint(string key, int cost)
+    {
+        hintsUsed++;
+        hintPoints += cost;
+        foreach (HintRecord record in hintRecords)
+        {
+            if (record.key == key)
+            {
+                record.level++;
+                return;
+            }
+        }
+
+        hintRecords.Add(new HintRecord { key = key, level = 1 });
+    }
+}
+
+[Serializable]
+public class HintRecord
+{
+    public string key;
+    /// <summary>How many hints were given for this mistake. The last step gives the answer.</summary>
+    public int level;
 }
 
 [Serializable]

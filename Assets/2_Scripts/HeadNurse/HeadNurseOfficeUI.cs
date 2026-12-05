@@ -131,6 +131,7 @@ public class HeadNurseOfficeUI : MonoBehaviour
         if (note != null)
         {
             note.text = text ?? string.Empty;
+            note.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
         }
     }
 

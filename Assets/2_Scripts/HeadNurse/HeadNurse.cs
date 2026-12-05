@@ -40,6 +40,8 @@ public class HeadNurse : MonoBehaviour
     [SerializeField] HandoverFlow handover;
     [SerializeField] HospitalRoomPicker picker;
     [SerializeField] string greeting = "How's it going? Do you need something?";
+    [Tooltip("Shows what the next hint on each topic costs next to the choice. Off: the cost is only explained in the tutorial.")]
+    [SerializeField] bool showPrices = true;
 
     static readonly string[] TopicLabels =
     {
@@ -147,8 +149,8 @@ public class HeadNurse : MonoBehaviour
     }
 
     /// <summary>
-    /// Gives the hint and, when it counts as one, takes a few points off this patient's score and makes the next
-    /// hint on the same topic clearer.
+    /// Gives the hint and, when it counts as one, takes its points off this patient's score and makes the next
+    /// hint about the same mistake clearer. The clearer the hint, the more it costs.
     /// </summary>
     public HeadNurseHint AskHint(SO_Patient patient, HintTopic topic)
     {
@@ -156,8 +158,7 @@ public class HeadNurse : MonoBehaviour
         HeadNurseHint hint = HintGenerator.Make(patient, state, topic);
         if (hint.Charged)
         {
-            state.hintsUsed++;
-            state.hintLevels[(int)topic]++;
+            state.AddHint(hint.MistakeKey, hint.Cost);
             PatientProgressStore.Save();
         }
 
@@ -175,7 +176,7 @@ public class HeadNurse : MonoBehaviour
         if (picker != null) { picker.Blocked = true; }
         step = Step.Greeting;
         office.Open(portrait, SpeakerName);
-        office.SetNote($"Every hint lowers that patient's score by {ScoreCalculator.HintPenalty} points.");
+        office.SetNote(null);
         Say(greeting, ShowPatientChoices);
     }
 
@@ -238,13 +239,21 @@ public class HeadNurse : MonoBehaviour
     {
         step = Step.ChoosingTopic;
         List<string> labels = new List<string>();
-        foreach (string label in TopicLabels)
+        PatientProgress state = asking != null ? PatientProgressStore.Get(asking) : null;
+        for (int i = 0; i < TopicLabels.Length; i++)
         {
-            labels.Add($"{label} (-{ScoreCalculator.HintPenalty} points)");
+            labels.Add(showPrices && state != null ? $"{TopicLabels[i]} {PriceTag(asking, state, (HintTopic)i)}" : TopicLabels[i]);
         }
 
         labels.Add("Back");
         office.SetChoices(labels);
+    }
+
+    // What the next hint on this topic would cost, so the player can decide before asking
+    static string PriceTag(SO_Patient patient, PatientProgress state, HintTopic topic)
+    {
+        HeadNurseHint next = HintGenerator.Make(patient, state, topic);
+        return next.Charged ? $"(-{next.Cost} points)" : "(free)";
     }
 
     void HandleChoice(int index)

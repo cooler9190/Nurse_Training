@@ -59,8 +59,11 @@ public static class ScoreCalculator
     public const int PoorDecisionPenalty = 10;
     /// <summary>Percentage points gained for each supporting cue ranked beyond what a solution diagnosis needed to unlock.</summary>
     public const int ExtraCueBonus = 2;
-    /// <summary>Percentage points lost for each hint the head nurse gave for this patient.</summary>
-    public const int HintPenalty = 3;
+    /// <summary>
+    /// Percentage points a hint from the head nurse costs, by how much it gives away: a nudge, then a pointer, then
+    /// the answer. Asking again about the same mistake moves up to the next step.
+    /// </summary>
+    public static readonly int[] HintCosts = { 2, 4, 8 };
 
     /// <summary>
     /// Scores the report. Halves the percentage when a diagnosis was not discussed and takes
@@ -69,9 +72,10 @@ public static class ScoreCalculator
     /// <param name="unsharedDiagnoses">Titles of handed-over diagnoses that were never discussed with the patient.</param>
     /// <param name="poorDecisions">Titles of handed-over diagnoses decided without the patient agreeing to the recommended treatment.</param>
     /// <param name="examinationFailed">True when the patient's frustration reached the limit and they left.</param>
-    /// <param name="hintsUsed">How many hints the player asked the head nurse for, each costing <see cref="HintPenalty"/> points.</param>
+    /// <param name="hintsUsed">How many hints the player asked the head nurse for.</param>
+    /// <param name="hintPoints">What those hints cost in total (see <see cref="HintCosts"/>).</param>
     public static ScoreBreakdown Calculate(HandoverReport report, IReadOnlyList<string> unsharedDiagnoses = null,
-        IReadOnlyList<string> poorDecisions = null, bool examinationFailed = false, int hintsUsed = 0)
+        IReadOnlyList<string> poorDecisions = null, bool examinationFailed = false, int hintsUsed = 0, int hintPoints = 0)
     {
         ScoreBreakdown score = new ScoreBreakdown();
         AddStep(score, RecogniseCues(report));
@@ -112,9 +116,9 @@ public static class ScoreCalculator
             penalties.Add($"The patient did not agree to the recommended treatment for {JoinNames(poorDecisions)}, which cost {lost} points.");
         }
 
-        if (hintsUsed > 0)
+        if (hintsUsed > 0 && hintPoints > 0)
         {
-            int lost = hintsUsed * HintPenalty;
+            int lost = hintPoints;
             score.Percent = Math.Max(0, score.Percent - lost);
             string hints = hintsUsed == 1 ? "1 hint" : $"{hintsUsed} hints";
             penalties.Add($"You asked the head nurse for {hints}, which cost {lost} points.");
