@@ -1,0 +1,124 @@
+/* Lets every click through except on the head nurse's box */
+.tutorial-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.tutorial-highlights {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Placed over the element the head nurse is talking about; the whole layer pulses */
+.tutorial-highlight {
+    position: absolute;
+    border-width: 4px;
+    border-color: rgb(255, 214, 92);
+    border-radius: 10px;
+}
+
+/* Top centre, between the frustration meter and the clock on the examination screen */
+.tutorial-coach {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    width: 480px;
+    margin-left: -180px;
+    flex-direction: row;
+    padding: 12px 14px;
+    background-color: rgba(12, 30, 42, 0.96);
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: rgb(240, 200, 96);
+    display: none;
+}
+
+/* Left of the patient, under the questions, clear of the Hand over button at the top */
+.tutorial-coach--left {
+    top: 50%;
+    left: 20px;
+    margin-left: 0;
+}
+
+.tutorial-portrait {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    background-color: rgb(18, 42, 58);
+    background-size: cover;
+    background-position-x: center;
+    background-position-y: top;
+    border-radius: 48px;
+    border-width: 2px;
+    border-color: rgb(122, 168, 186);
+}
+
+.tutorial-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.tutorial-name {
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(240, 200, 96);
+}
+
+.tutorial-text {
+    min-height: 56px;
+    margin: 4px 0 0 0;
+    padding: 0;
+    font-size: 17px;
+    color: rgb(255, 255, 255);
+    white-space: normal;
+}
+
+.tutorial-footer {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.tutorial-footer-text {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    -unity-font-style: italic;
+    color: rgba(255, 255, 255, 0.75);
+    white-space: normal;
+}
+
+/* The player has something to do */
+.tutorial-footer-text--task {
+    -unity-font-style: bold;
+    color: rgb(255, 214, 92);
+}
+
+.tutorial-skip {
+    flex-shrink: 0;
+    height: 28px;
+    margin: 0 0 0 10px;
+    padding: 0 10px;
+    background-color: rgb(11, 96, 111);
+    color: rgb(245, 250, 252);
+    font-size: 13px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: rgb(0, 0, 0);
+}
+
+.tutorial-skip:hover {
+    background-color: rgb(53, 234, 198);
+    color: rgb(0, 0, 0);
+}

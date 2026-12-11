@@ -49,6 +49,10 @@ public sealed class SharedDecisionSession
     public bool IsInProgress => step != Step.Idle;
     /// <summary>True while the team talk choices are waiting for an answer.</summary>
     public bool IsInTeamTalk => step == Step.TeamTalk;
+    /// <summary>True while the ways to explain a diagnosis's options are waiting for an answer.</summary>
+    public bool IsInOptionsTalk => step == Step.Options;
+    /// <summary>True while the treatments of a diagnosis are waiting for an answer.</summary>
+    public bool IsInDecisionTalk => step == Step.Decision;
 
     /// <summary>True when the patient agreed to the recommended treatment for this diagnosis.</summary>
     public bool IsShared(string diagnosisId)

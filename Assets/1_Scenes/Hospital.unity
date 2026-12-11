@@ -863,7 +863,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   patient: {fileID: 11400000, guid: 5e2a9c6d0f7b1a4c6e9d1f3a5b8c0d81, type: 2}
   hoverHighlight: {fileID: 1000258}
-  requiresCall: 0
+  requiresCall: 1
   blinksPerSecond: 1.5
   callColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!1 &1000139
@@ -18427,6 +18427,100 @@ MonoBehaviour:
   handover: {fileID: 2400000007}
   picker: {fileID: 1000797}
   greeting: How's it going? Do you need something?
+--- !u!1 &2900000010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2900000011}
+  - component: {fileID: 2900000012}
+  - component: {fileID: 2900000013}
+  - component: {fileID: 2900000014}
+  m_Layer: 5
+  m_Name: Tutorial
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2900000011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2900000010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2900000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2900000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 41388cc7ccd074444b6c3b98ee51108d, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: a06c4d2f5e7b4c9d1a3f4b6e8d0c2a54, type: 3}
+  m_SortingOrder: 10
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!114 &2900000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2900000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e4a2b0d3c5f4a7b9e1d2f4c6b8a0e32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialCoachUI
+  defaultTextSpeed: 0.02
+--- !u!114 &2900000014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2900000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f5b3c1e4d6a4b8c0f2e3a5d7c9b1f43, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialFlow
+  tutorial: {fileID: 11400000, guid: c28e6f4b7a9d4e1f3c5b6d8a0f2e4c76, type: 2}
+  coach: {fileID: 2900000013}
+  cutscene: {fileID: 1850432844}
+  nightShift: {fileID: 2500000007}
+  screen: {fileID: 0}
+  patient: {fileID: 0}
+  controller: {fileID: 0}
+  interviewUI: {fileID: 0}
+  hypothesisScreen: {fileID: 0}
+  handover: {fileID: 2400000007}
+  picker: {fileID: 1000797}
+  headNurse: {fileID: 2800000014}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -18443,3 +18537,4 @@ SceneRoots:
   - {fileID: 2500000002}
   - {fileID: 2500000006}
   - {fileID: 1850432843}
+  - {fileID: 2900000011}

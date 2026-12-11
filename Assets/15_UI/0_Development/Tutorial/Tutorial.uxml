@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="Tutorial.uss" />
+    <ui:VisualElement name="tutorial-root" class="tutorial-root" picking-mode="Ignore">
+        <ui:VisualElement name="tutorial-highlights" class="tutorial-highlights" picking-mode="Ignore" />
+        <ui:VisualElement name="tutorial-coach" class="tutorial-coach">
+            <ui:VisualElement name="tutorial-portrait" class="tutorial-portrait" picking-mode="Ignore" />
+            <ui:VisualElement class="tutorial-body" picking-mode="Ignore">
+                <ui:Label name="tutorial-name" text="Head nurse" class="tutorial-name" picking-mode="Ignore" />
+                <ui:Label name="tutorial-text" text="" class="tutorial-text" picking-mode="Ignore" />
+                <ui:VisualElement class="tutorial-footer" picking-mode="Ignore">
+                    <ui:Label name="tutorial-footer-text" text="" class="tutorial-footer-text" picking-mode="Ignore" />
+                    <ui:Button name="tutorial-skip" text="Skip tutorial" class="tutorial-skip" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

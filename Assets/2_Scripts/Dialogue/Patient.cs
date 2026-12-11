@@ -62,6 +62,13 @@ public class Patient : MonoBehaviour
         return session.IsDecided(diagnosisId);
     }
 
+    /// <summary>True once the team talk of shared decision making has been answered, or there is none.</summary>
+    public bool TeamTalkDone => session.TeamTalkDone;
+    /// <summary>True while the player is choosing how to explain a diagnosis's options.</summary>
+    public bool IsInOptionsTalk => session.IsInOptionsTalk;
+    /// <summary>True while the player is choosing a treatment for a diagnosis.</summary>
+    public bool IsInDecisionTalk => session.IsInDecisionTalk;
+
     /// <summary>Falls back to components on the same GameObject if references weren't assigned.</summary>
     void Awake()
     {
@@ -400,7 +407,7 @@ public class Patient : MonoBehaviour
     }
 
     /// <summary>True when every diagnosis on the hand that has a talk has been decided.</summary>
-    bool AllTalksDecided()
+    public bool AllTalksDecided()
     {
         bool any = false;
         for (int i = 0; i < diagnosedHand.Count; i++)

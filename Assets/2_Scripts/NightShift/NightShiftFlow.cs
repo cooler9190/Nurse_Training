@@ -28,6 +28,8 @@ public class NightShiftFlow : MonoBehaviour
     [SerializeField] NightShiftScreenUI screen;
     [SerializeField] HospitalRoomPicker picker;
     [SerializeField] HeadNurse headNurse;
+    [Tooltip("Played before the shift. The start card waits until it has finished.")]
+    [SerializeField] TutorialFlow tutorial;
     [Tooltip("The hospital map, brought back when an interview ends.")]
     [SerializeField] GameObject hospitalRoot;
 
@@ -56,6 +58,7 @@ public class NightShiftFlow : MonoBehaviour
         if (screen == null) { screen = FindAnyObjectByType<NightShiftScreenUI>(FindObjectsInactive.Include); }
         if (picker == null) { picker = FindAnyObjectByType<HospitalRoomPicker>(FindObjectsInactive.Include); }
         if (headNurse == null) { headNurse = FindAnyObjectByType<HeadNurse>(FindObjectsInactive.Include); }
+        if (tutorial == null) { tutorial = FindAnyObjectByType<TutorialFlow>(FindObjectsInactive.Include); }
         rooms = FindObjectsByType<PatientRoom>(FindObjectsInactive.Include);
         BuildProgress();
     }
@@ -98,6 +101,12 @@ public class NightShiftFlow : MonoBehaviour
 
     void Start()
     {
+        // The tutorial shows the start card itself once it is over
+        if (tutorial != null && tutorial.WillPlay)
+        {
+            return;
+        }
+
         if (controller == null || !controller.IsPlaying)
         {
             ShowBriefing();
@@ -439,7 +448,8 @@ public class NightShiftFlow : MonoBehaviour
         }
     }
 
-    void ShowBriefing()
+    /// <summary>Shows the start card, which holds the clock until the player starts the shift.</summary>
+    public void ShowBriefing()
     {
         if (progress == null || screen == null)
         {
