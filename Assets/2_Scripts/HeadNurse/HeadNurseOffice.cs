@@ -1,22 +1,14 @@
 using UnityEngine;
 
 /// <summary>
-/// The head nurse's office on the hospital map. Put it on the room's object next to its
-/// <see cref="HospitalLabel"/>, with a hover highlight like the patient rooms have.
-/// <see cref="HospitalRoomPicker"/> highlights it under the pointer and, when it is clicked, sends the player to
+/// The head nurse's office on the ward map, shown by the card named <see cref="CardName"/> on
+/// <see cref="HospitalScreenUI"/>. When the card is clicked, <see cref="HospitalRoomPicker"/> sends the player to
 /// <see cref="HeadNurse.EnterOffice"/>.
 /// </summary>
-[RequireComponent(typeof(BoxCollider2D))]
-[RequireComponent(typeof(HospitalLabel))]
 public class HeadNurseOffice : MonoBehaviour
 {
-    [SerializeField] SpriteRenderer hoverHighlight;
+    [Tooltip("Name of the office's card in HospitalScreen.uxml.")]
+    [SerializeField] string cardName = "Room3";
 
-    public void SetHovered(bool hovered)
-    {
-        if (hoverHighlight != null)
-        {
-            hoverHighlight.enabled = hovered;
-        }
-    }
+    public string CardName => cardName;
 }

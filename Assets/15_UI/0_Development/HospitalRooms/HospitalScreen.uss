@@ -1,67 +1,284 @@
-:root {
+.hospital-root {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
 }
 
-.room {
-    color: rgb(255, 66, 66);
-    font-size: 0;
+.hospital-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("project://database/Assets/9_Sprites/1_UI/BaseBackground2.png?fileID=21300000&guid=0923290df899bb14383fa0d64d3540b1&type=3#BaseBackground2");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.hospital-layout {
+    width: 1920px;
+    height: 1080px;
+    flex-shrink: 0;
+}
+
+.hospital-rooms {
+    flex-grow: 1;
+    margin-left: 155px;
+    margin-right: 155px;
+    margin-top: 30px;
+    margin-bottom: 30px;
+    padding-top: 50px;
+    padding-bottom: 50px;
+}
+
+.hospital-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.hospital-row--top {
+    top: 0;
+    bottom: 50%;
+    margin-left: 50px;
+    margin-right: 50px;
+}
+
+.hospital-row--bottom {
+    top: 50%;
+    bottom: 0;
+}
+
+.hospital-card {
+    flex-grow: 1;
+    background-size: 500px 500px;
+}
+
+.hospital-card--room1 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom1.png?fileID=21300000&guid=9578fe0f3c548724fa245da2c78bd67d&type=3#HospitalRoom1");
+}
+
+.hospital-card--room2 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom2.png?fileID=21300000&guid=334eb0e1558c03d429db7c4db8c677bd&type=3#HospitalRoom2");
+}
+
+.hospital-card--room3 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom3.png?fileID=21300000&guid=d6e076678fcbf5547941e08e17d8a11a&type=3#HospitalRoom3");
+}
+
+.hospital-card--room4 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom4.png?fileID=21300000&guid=28bf841cfb958fc4cb88995f0dd61d1d&type=3#HospitalRoom4");
+}
+
+.hospital-card--room5 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom5.png?fileID=21300000&guid=98b8fce49c975bc40953fe6fa8cc7015&type=3#HospitalRoom5");
+}
+
+.hospital-card--room6 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom6.png?fileID=21300000&guid=b0b9bd5ecc5582f48ac90ad36fe03d72&type=3#HospitalRoom6");
+}
+
+/* The clickable area of a room. The select art only shows under the pointer. */
+.hospital-card-button {
+    position: absolute;
     width: 480px;
     height: 490px;
-    position: absolute;
-    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+    font-size: 0;
     background-color: rgba(0, 0, 0, 0);
+    background-size: 500px 500px;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
     border-left-color: rgba(0, 0, 0, 0);
     border-right-color: rgba(0, 0, 0, 0);
     border-top-color: rgba(0, 0, 0, 0);
     border-bottom-color: rgba(0, 0, 0, 0);
 }
 
-.room:hover {
-    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom1Select.png?fileID=21300000&guid=65ffc3200f119444c8ebcb1f45b78dfb&type=3#HospitalRoom1Select");
-    background-color: rgba(255, 255, 255, 0);
-    background-size: 500px 500px;
+.hospital-card-button:hover,
+.hospital-card-button:active {
+    background-color: rgba(0, 0, 0, 0);
     -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.hospital-card-button--room1 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom1Select.png?fileID=21300000&guid=65ffc3200f119444c8ebcb1f45b78dfb&type=3#HospitalRoom1Select");
+}
+
+.hospital-card-button--room1:hover {
     margin-left: 10px;
-    margin-bottom: 0;
     top: auto;
     bottom: 2px;
 }
 
-.room2 {
-    position: absolute;
-    width: 480px;
-    height: 490px;
-    background-color: rgba(255, 255, 255, 0);
-    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
-    border-left-color: rgba(0, 0, 0, 0);
-    border-right-color: rgba(0, 0, 0, 0);
-    border-top-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgba(0, 0, 0, 0);
-    font-size: 0;
+.hospital-card-button--room2 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom2Select.png?fileID=21300000&guid=2629d20f0ce4c5243a5893e66039f327&type=3#HospitalRoom2Select");
 }
 
-.room2:hover {
-    -unity-background-image-tint-color: rgb(255, 255, 255);
-    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom2Select.png?fileID=21300000&guid=2629d20f0ce4c5243a5893e66039f327&type=3#HospitalRoom2Select");
-    background-size: 500px 500px;
+.hospital-card-button--room2:hover {
     margin-left: 10px;
     bottom: 0;
     left: 1px;
 }
 
-.room3 {
+.hospital-card-button--room3 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom3Select.png?fileID=21300000&guid=265db48d42395af4cb8f852793d679da&type=3#HospitalRoom3Select");
+}
+
+.hospital-card-button--room3:hover {
+    margin-left: 10px;
+}
+
+/* The select art in red, pulsing while the room calls the nurse. Placed like the hover art. */
+.hospital-card-glow {
     position: absolute;
     width: 480px;
     height: 490px;
-    color: rgba(27, 27, 27, 0);
-    background-color: rgba(0, 0, 0, 0);
-    border-left-color: rgba(0, 0, 0, 0);
-    border-right-color: rgba(0, 0, 0, 0);
-    border-top-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgba(0, 0, 0, 0);
+    background-size: 500px 500px;
+    -unity-background-image-tint-color: rgb(255, 90, 80);
+    opacity: 0;
 }
 
-.room3:hover {
-    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom3Select.png?fileID=21300000&guid=265db48d42395af4cb8f852793d679da&type=3#HospitalRoom3Select");
-    background-size: 500px 500px;
+.hospital-card-glow--room1 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom1Select.png?fileID=21300000&guid=65ffc3200f119444c8ebcb1f45b78dfb&type=3#HospitalRoom1Select");
     margin-left: 10px;
+    bottom: 2px;
+}
+
+.hospital-card-glow--room2 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom2Select.png?fileID=21300000&guid=2629d20f0ce4c5243a5893e66039f327&type=3#HospitalRoom2Select");
+    margin-left: 10px;
+    bottom: 0;
+    left: 1px;
+}
+
+.hospital-card-glow--room3 {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom3Select.png?fileID=21300000&guid=265db48d42395af4cb8f852793d679da&type=3#HospitalRoom3Select");
+    margin-left: 10px;
+}
+
+.hospital-card-name {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.85);
+}
+
+.hospital-coming-soon {
+    position: absolute;
+    top: 180px;
+    width: 525px;
+    height: 113px;
+    font-size: 20px;
+    -unity-font-style: italic;
+    -unity-text-align: upper-center;
+    color: rgba(255, 255, 255, 0.392);
+}
+
+/* Portrait with a timer ring around it. Hidden until the room has someone to show. */
+.timer-profile {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: none;
+}
+
+.timer-profile--shown {
+    display: flex;
+}
+
+.timer-profile-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-size: 100% 100%;
+}
+
+.timer-profile-back {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Back.png?fileID=21300000&guid=ac556925e7aedbf4a8c3de67655af72c&type=3#UI_TP_Back");
+}
+
+.timer-profile-outline {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Outline.png?fileID=21300000&guid=93c208ecfb0a4b54c837c307f451438c&type=3#UI_TP_Outline");
+}
+
+.timer-profile-portrait-back {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-size: 100% 100%;
+    background-image: url("project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Background.png?fileID=21300000&guid=87276d0a2b8d4d8429e9412a2c5d9987&type=3#UI_TP_Background");
+}
+
+/* Sits inside the teal disc of UI_TP_Background. Full-body art is cropped to the head and shoulders. */
+.timer-profile-portrait {
+    position: absolute;
+    left: 16%;
+    top: 16%;
+    width: 68%;
+    height: 68%;
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+    border-bottom-left-radius: 50%;
+    border-bottom-right-radius: 50%;
+    overflow: hidden;
+    background-size: cover;
+    background-position-x: center;
+    background-position-y: top;
+}
+
+.timer-profile-portrait-outline {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_BackgroundOutline.png?fileID=21300000&guid=2734ef61165c2704fb935e7ee6e34240&type=3#UI_TP_BackgroundOutline");
+}
+
+.timer-profile-select {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Select.png?fileID=21300000&guid=0182ec1ed550b5244a222ad5325d2b98&type=3#UI_TP_Select");
+    opacity: 0;
+}
+
+.hospital-notice {
+    position: absolute;
+    top: 24px;
+    left: 25%;
+    right: 25%;
+    padding: 12px 20px;
+    font-size: 26px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.75);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    display: none;
+}
+
+.hospital-notice--shown {
+    display: flex;
+}
+
+.hospital-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 54px;
+    font-size: 24px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.6);
 }

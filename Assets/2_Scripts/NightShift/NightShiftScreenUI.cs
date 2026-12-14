@@ -13,6 +13,8 @@ public class NightCallCard
     /// <summary>When the player went to the call, in words.</summary>
     public string Response;
     public bool Done;
+    /// <summary>The patient waited too long, so the call was missed.</summary>
+    public bool Missed;
     public int Percent;
     public ScoreLevel Level;
 }
@@ -237,7 +239,8 @@ public class NightShiftScreenUI : MonoBehaviour
         {
             if (card.Done) { handedOver++; }
             VisualElement row = BuildCard(card);
-            Label result = new Label(card.Done ? $"{card.PatientName}: {card.Percent}% - {card.Level}" : "Not handed over - 0%");
+            string outcome = card.Done ? $"{card.PatientName}: {card.Percent}% - {card.Level}" : card.Missed ? "Missed call - 0%" : "Not handed over - 0%";
+            Label result = new Label(outcome);
             result.AddToClassList("nightshift-call-result");
             if (!card.Done) { result.AddToClassList("nightshift-call-result--missed"); }
             row.Add(result);

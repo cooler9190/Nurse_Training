@@ -55,8 +55,14 @@ public class SO_NightShift : ScriptableObject
 [Serializable]
 public class NightCall
 {
+    /// <summary>Used when <see cref="responseMinutes"/> is not set.</summary>
+    public const int DefaultResponseMinutes = 120;
+
     [Tooltip("Clock time the call starts ringing, e.g. 02:10. The player can attend it from then on.")]
     public string time;
+    [Tooltip("How long the patient waits, in ward clock minutes, before the call is missed and scores 0%. The ring around their portrait runs down over this time. 0 uses the default of 120.")]
+    [Min(0)]
+    public int responseMinutes = DefaultResponseMinutes;
     public string bed;
     [Tooltip("The room on the map that blinks while this call rings, for example \"Room 2\". It matches part of the room's name. Leave empty to use the room that holds this patient. The room shows this call's patient while it rings.")]
     public string room;

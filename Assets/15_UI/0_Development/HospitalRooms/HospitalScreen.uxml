@@ -1,60 +1,70 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/15_UI/0_Development/HospitalRooms/HospitalScreen.uss?fileID=7433441132597879392&amp;guid=f8647ee49ead3e646b8d7b982e71183e&amp;type=3#HospitalScreen"/>
-    <ui:VisualElement name="Background" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/BaseBackground2.png?fileID=21300000&amp;guid=0923290df899bb14383fa0d64d3540b1&amp;type=3#BaseBackground2&quot;); position: absolute; width: 1920px; height: 1080px;"/>
-    <ui:VisualElement style="flex-grow: 1; width: 1920px; height: 1080px; position: absolute;">
-        <ui:VisualElement style="flex-grow: 1; top: auto; right: auto; bottom: auto; left: auto; margin-left: 155px; margin-right: 155px; margin-top: 30px; margin-bottom: 30px; padding-top: 50px; padding-bottom: 50px;">
-            <ui:GroupBox name="Row1" style="top: 0%; right: 0%; left: 0%; bottom: 50%; position: absolute; align-items: stretch; justify-content: flex-start; align-self: auto; align-content: flex-start; flex-shrink: 0; flex-direction: row; margin-right: 50px; margin-left: 50px;">
-                <ui:VisualElement name="Room1" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom1.png?fileID=21300000&amp;guid=9578fe0f3c548724fa245da2c78bd67d&amp;type=3#HospitalRoom1&quot;); background-size: 500px 500px;">
-                    <ui:VisualElement name="TimerProfile" style="flex-grow: 1; position: absolute; background-image: none; background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 25%; margin-bottom: 30%;">
-                        <ui:VisualElement name="TimerBack" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Back.png?fileID=21300000&amp;guid=ac556925e7aedbf4a8c3de67655af72c&amp;type=3#UI_TP_Back&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;">
-                            <ui:Image name="PlaceholderRadialTimer" style="background-color: rgb(255, 255, 255); width: 200px; height: 200px; opacity: 0;"/>
+    <ui:VisualElement name="hospital-root" class="hospital-root">
+        <ui:VisualElement name="Background" class="hospital-background" picking-mode="Ignore"/>
+        <ui:VisualElement class="hospital-layout" picking-mode="Ignore">
+            <ui:VisualElement class="hospital-rooms" picking-mode="Ignore">
+                <ui:VisualElement name="Row1" class="hospital-row hospital-row--top" picking-mode="Ignore">
+                    <ui:VisualElement name="Room1" class="hospital-card hospital-card--room1">
+                        <ui:VisualElement name="call-glow" class="hospital-card-glow hospital-card-glow--room1" picking-mode="Ignore"/>
+                        <ui:Button name="room-1-button" text="" class="hospital-card-button hospital-card-button--room1"/>
+                        <ui:VisualElement name="TimerProfile" class="timer-profile" picking-mode="Ignore">
+                            <ui:VisualElement class="timer-profile-layer timer-profile-back" picking-mode="Ignore"/>
+                            <ui:VisualElement name="timer-ring-slot" class="timer-profile-layer" picking-mode="Ignore"/>
+                            <ui:VisualElement class="timer-profile-layer timer-profile-outline" picking-mode="Ignore"/>
+                            <ui:VisualElement class="timer-profile-portrait-back" picking-mode="Ignore">
+                                <ui:VisualElement name="portrait" class="timer-profile-portrait" picking-mode="Ignore"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="timer-profile-layer timer-profile-portrait-outline" picking-mode="Ignore"/>
+                            <ui:VisualElement name="select-ring" class="timer-profile-layer timer-profile-select" picking-mode="Ignore"/>
                         </ui:VisualElement>
-                        <ui:VisualElement name="Border" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Outline.png?fileID=21300000&amp;guid=93c208ecfb0a4b54c837c307f451438c&amp;type=3#UI_TP_Outline&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;"/>
-                        <ui:VisualElement name="BackPortrait" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Background.png?fileID=21300000&amp;guid=87276d0a2b8d4d8429e9412a2c5d9987&amp;type=3#UI_TP_Background&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;">
-                            <ui:Image name="Placeholderportrait" style="background-color: rgb(255, 255, 255); width: 200px; height: 200px; opacity: 0;"/>
-                        </ui:VisualElement>
-                        <ui:VisualElement name="Border2" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_BackgroundOutline.png?fileID=21300000&amp;guid=2734ef61165c2704fb935e7ee6e34240&amp;type=3#UI_TP_BackgroundOutline&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;"/>
+                        <ui:Label name="card-name" text="Room 1" class="hospital-card-name" picking-mode="Ignore"/>
                     </ui:VisualElement>
-                    <ui:Button text="Button" class="room"/>
-                </ui:VisualElement>
-                <ui:VisualElement name="Room2" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom2.png?fileID=21300000&amp;guid=334eb0e1558c03d429db7c4db8c677bd&amp;type=3#HospitalRoom2&quot;); background-size: 500px 500px;">
-                    <ui:VisualElement name="TimerProfile" style="flex-grow: 1; position: absolute; background-image: none; background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 25%; margin-bottom: 30%;">
-                        <ui:VisualElement name="TimerBack" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Back.png?fileID=21300000&amp;guid=ac556925e7aedbf4a8c3de67655af72c&amp;type=3#UI_TP_Back&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;">
-                            <ui:Image name="PlaceholderRadialTimer" style="background-color: rgb(255, 255, 255); width: 200px; height: 200px; opacity: 0;"/>
+                    <ui:VisualElement name="Room2" class="hospital-card hospital-card--room2">
+                        <ui:VisualElement name="call-glow" class="hospital-card-glow hospital-card-glow--room2" picking-mode="Ignore"/>
+                        <ui:Button name="room-2-button" text="" class="hospital-card-button hospital-card-button--room2"/>
+                        <ui:VisualElement name="TimerProfile" class="timer-profile" picking-mode="Ignore">
+                            <ui:VisualElement class="timer-profile-layer timer-profile-back" picking-mode="Ignore"/>
+                            <ui:VisualElement name="timer-ring-slot" class="timer-profile-layer" picking-mode="Ignore"/>
+                            <ui:VisualElement class="timer-profile-layer timer-profile-outline" picking-mode="Ignore"/>
+                            <ui:VisualElement class="timer-profile-portrait-back" picking-mode="Ignore">
+                                <ui:VisualElement name="portrait" class="timer-profile-portrait" picking-mode="Ignore"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="timer-profile-layer timer-profile-portrait-outline" picking-mode="Ignore"/>
+                            <ui:VisualElement name="select-ring" class="timer-profile-layer timer-profile-select" picking-mode="Ignore"/>
                         </ui:VisualElement>
-                        <ui:VisualElement name="Border" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Outline.png?fileID=21300000&amp;guid=93c208ecfb0a4b54c837c307f451438c&amp;type=3#UI_TP_Outline&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;"/>
-                        <ui:VisualElement name="BackPortrait" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Background.png?fileID=21300000&amp;guid=87276d0a2b8d4d8429e9412a2c5d9987&amp;type=3#UI_TP_Background&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;">
-                            <ui:Image name="Placeholderportrait" style="background-color: rgb(255, 255, 255); width: 200px; height: 200px; opacity: 0;"/>
-                        </ui:VisualElement>
-                        <ui:VisualElement name="Border2" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_BackgroundOutline.png?fileID=21300000&amp;guid=2734ef61165c2704fb935e7ee6e34240&amp;type=3#UI_TP_BackgroundOutline&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;"/>
+                        <ui:Label name="card-name" text="Room 2" class="hospital-card-name" picking-mode="Ignore"/>
                     </ui:VisualElement>
-                    <ui:Button text="Button" class="room2"/>
-                </ui:VisualElement>
-                <ui:VisualElement name="Room3" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom3.png?fileID=21300000&amp;guid=d6e076678fcbf5547941e08e17d8a11a&amp;type=3#HospitalRoom3&quot;); background-size: 500px 500px;">
-                    <ui:VisualElement name="TimerProfile" style="flex-grow: 1; position: absolute; background-image: none; background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 25%; margin-bottom: 30%;">
-                        <ui:VisualElement name="TimerBack" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Back.png?fileID=21300000&amp;guid=ac556925e7aedbf4a8c3de67655af72c&amp;type=3#UI_TP_Back&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;">
-                            <ui:Image name="PlaceholderRadialTimer" style="background-color: rgb(255, 255, 255); width: 200px; height: 200px; opacity: 0;"/>
+                    <ui:VisualElement name="Room3" class="hospital-card hospital-card--room3">
+                        <ui:VisualElement name="call-glow" class="hospital-card-glow hospital-card-glow--room3" picking-mode="Ignore"/>
+                        <ui:Button name="office-button" text="" class="hospital-card-button hospital-card-button--room3"/>
+                        <ui:VisualElement name="TimerProfile" class="timer-profile" picking-mode="Ignore">
+                            <ui:VisualElement class="timer-profile-layer timer-profile-back" picking-mode="Ignore"/>
+                            <ui:VisualElement name="timer-ring-slot" class="timer-profile-layer" picking-mode="Ignore"/>
+                            <ui:VisualElement class="timer-profile-layer timer-profile-outline" picking-mode="Ignore"/>
+                            <ui:VisualElement class="timer-profile-portrait-back" picking-mode="Ignore">
+                                <ui:VisualElement name="portrait" class="timer-profile-portrait" picking-mode="Ignore"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="timer-profile-layer timer-profile-portrait-outline" picking-mode="Ignore"/>
+                            <ui:VisualElement name="select-ring" class="timer-profile-layer timer-profile-select" picking-mode="Ignore"/>
                         </ui:VisualElement>
-                        <ui:VisualElement name="Border" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Outline.png?fileID=21300000&amp;guid=93c208ecfb0a4b54c837c307f451438c&amp;type=3#UI_TP_Outline&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;"/>
-                        <ui:VisualElement name="BackPortrait" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_Background.png?fileID=21300000&amp;guid=87276d0a2b8d4d8429e9412a2c5d9987&amp;type=3#UI_TP_Background&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;">
-                            <ui:Image name="Placeholderportrait" style="background-color: rgb(255, 255, 255); width: 200px; height: 200px; opacity: 0;"/>
-                        </ui:VisualElement>
-                        <ui:VisualElement name="Border2" style="flex-grow: 1; position: absolute; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/TimeProfile/UI_TP_BackgroundOutline.png?fileID=21300000&amp;guid=2734ef61165c2704fb935e7ee6e34240&amp;type=3#UI_TP_BackgroundOutline&quot;); background-size: 200px 200px; width: 200px; height: 200px; align-self: center; margin-top: 0%; margin-bottom: 0%;"/>
+                        <ui:Label name="card-name" text="Head nurse's office" class="hospital-card-name" picking-mode="Ignore"/>
                     </ui:VisualElement>
-                    <ui:Button text="Button" class="room3"/>
                 </ui:VisualElement>
-            </ui:GroupBox>
-            <ui:GroupBox name="Row2" style="top: 50%; right: 0%; left: 0%; bottom: 0%; position: absolute; align-items: stretch; justify-content: flex-start; align-self: auto; align-content: flex-start; flex-shrink: 0; flex-direction: row;">
-                <ui:VisualElement name="Room4" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom4.png?fileID=21300000&amp;guid=28bf841cfb958fc4cb88995f0dd61d1d&amp;type=3#HospitalRoom4&quot;); background-size: 500px 500px;">
-                    <ui:Label text="COMING SOON" style="position: absolute; -unity-text-align: upper-center; background-size: 500px 500px; height: 113px; width: 525px; top: 180px; color: rgba(255, 255, 255, 0.392); -unity-font-style: italic; font-size: 20px;"/>
+                <ui:VisualElement name="Row2" class="hospital-row hospital-row--bottom" picking-mode="Ignore">
+                    <ui:VisualElement name="Room4" class="hospital-card hospital-card--room4" picking-mode="Ignore">
+                        <ui:Label text="COMING SOON" class="hospital-coming-soon" picking-mode="Ignore"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Room5" class="hospital-card hospital-card--room5" picking-mode="Ignore">
+                        <ui:Label text="COMING SOON" class="hospital-coming-soon" picking-mode="Ignore"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Room6" class="hospital-card hospital-card--room6" picking-mode="Ignore">
+                        <ui:Label text="COMING SOON" class="hospital-coming-soon" picking-mode="Ignore"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="Room5" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom5.png?fileID=21300000&amp;guid=98b8fce49c975bc40953fe6fa8cc7015&amp;type=3#HospitalRoom5&quot;); background-size: 500px 500px;">
-                    <ui:Label text="COMING SOON" style="position: absolute; -unity-text-align: upper-center; background-size: 500px 500px; height: 113px; width: 525px; top: 180px; color: rgba(255, 255, 255, 0.392); -unity-font-style: italic; font-size: 20px;"/>
-                </ui:VisualElement>
-                <ui:VisualElement name="Room6" style="flex-grow: 1; background-size: 500px 500px; background-image: url(&quot;project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom6.png?fileID=21300000&amp;guid=b0b9bd5ecc5582f48ac90ad36fe03d72&amp;type=3#HospitalRoom6&quot;);">
-                    <ui:Label text="COMING SOON" style="position: absolute; -unity-text-align: upper-center; background-size: 500px 500px; height: 113px; width: 525px; top: 180px; color: rgba(255, 255, 255, 0.392); -unity-font-style: italic; font-size: 20px;"/>
-                </ui:VisualElement>
-            </ui:GroupBox>
+            </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Label name="hospital-notice" text="" class="hospital-notice" picking-mode="Ignore"/>
+        <ui:Label name="hospital-hint" text="" class="hospital-hint" picking-mode="Ignore"/>
     </ui:VisualElement>
 </ui:UXML>

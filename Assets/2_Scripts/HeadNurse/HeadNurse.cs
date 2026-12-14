@@ -56,6 +56,8 @@ public class HeadNurse : MonoBehaviour
 
     /// <summary>True while the player is in the office. The ward clock does not speed up then.</summary>
     public bool IsInOffice => step != Step.Closed;
+    /// <summary>Shown while she talks and on her office on the ward map. Can be empty.</summary>
+    public Sprite Portrait => portrait;
 
     string SpeakerName => speaker != null ? speaker.displayName : "Head nurse";
 

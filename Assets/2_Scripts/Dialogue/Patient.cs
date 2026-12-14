@@ -467,7 +467,7 @@ public class Patient : MonoBehaviour
 
         if (interviewUI != null)
         {
-            interviewUI.MarkHotspotFound(hotspotId);
+            interviewUI.MarkHotspotFound(hotspotId, true);
         }
 
         if (progress != null && !progress.foundHotspotIds.Contains(hotspotId))

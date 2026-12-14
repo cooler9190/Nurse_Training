@@ -129,30 +129,6 @@ public class TutorialCoachUI : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// The box in screen pixels, measured from the top-left like IMGUI, so on-screen GUI drawn above every
-    /// UI Toolkit screen can keep clear of it. False while the box is hidden.
-    /// </summary>
-    public bool TryGetScreenRect(out Rect rect)
-    {
-        rect = default;
-        if (coach == null || coach.panel == null || coach.resolvedStyle.display == DisplayStyle.None)
-        {
-            return false;
-        }
-
-        Rect bound = coach.worldBound;
-        float panelWidth = coach.panel.visualTree.layout.width;
-        if (float.IsNaN(bound.width) || float.IsNaN(panelWidth) || panelWidth < 1f || bound.width < 1f)
-        {
-            return false;
-        }
-
-        float scale = Screen.width / panelWidth;
-        rect = new Rect(bound.x * scale, bound.y * scale, bound.width * scale, bound.height * scale);
-        return true;
-    }
-
     public void SetPlacement(TutorialCoachPlacement placement)
     {
         coach?.EnableInClassList("tutorial-coach--left", placement == TutorialCoachPlacement.Left);

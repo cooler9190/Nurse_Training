@@ -39,6 +39,9 @@ public class PatientInterviewUI : MonoBehaviour
     public event Action OnPauseClicked;
 
     const int AbcdeCount = 5;
+    // How long a clicked visual cue box stays lit, then how long it takes to fade (matches the USS transition)
+    const long HotspotFlashMs = 250;
+    const long HotspotFadeMs = 400;
     // Same fan as the cue hand on the hypothesis screen.
     // A card's width plus a small gap, so diagnosis cards do not cover each other's text
     const float HandCardSpacing = 206f;
@@ -340,21 +343,33 @@ public class PatientInterviewUI : MonoBehaviour
 
     /// <summary>
     /// Marks a portrait hotspot as found. The id is also remembered so the state survives if the
-    /// hotspot elements are rebuilt.
+    /// hotspot elements are rebuilt. <paramref name="flash"/> briefly lights the box up before it
+    /// disappears, for when the player has just clicked it.
     /// </summary>
-    public void MarkHotspotFound(string hotspotId)
+    public void MarkHotspotFound(string hotspotId, bool flash = false)
     {
         if (string.IsNullOrEmpty(hotspotId))
         {
             return;
         }
 
-        foundHotspotIds.Add(hotspotId);
+        bool alreadyFound = !foundHotspotIds.Add(hotspotId);
         VisualElement element = portrait != null ? portrait.Q(HotspotElementName(hotspotId)) : null;
-        if (element != null)
+        if (element == null)
+        {
+            return;
+        }
+
+        if (!flash || alreadyFound)
         {
             element.AddToClassList("portrait-hotspot--found");
+            return;
         }
+
+        element.pickingMode = PickingMode.Ignore;
+        element.AddToClassList("portrait-hotspot--flash");
+        element.schedule.Execute(() => element.AddToClassList("portrait-hotspot--fade")).StartingIn(HotspotFlashMs);
+        element.schedule.Execute(() => element.AddToClassList("portrait-hotspot--found")).StartingIn(HotspotFlashMs + HotspotFadeMs);
     }
 
     public void SetSpeakerName(string name)

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Screen-space name tag for a room, drawn by HospitalRoomPicker
+// Name of a room on the legacy sprite ward map (Hospital_Legacy scene). Kept so that scene loads; nothing draws it any more.
 public class HospitalLabel : MonoBehaviour
 {
     [SerializeField] string text = "Room";

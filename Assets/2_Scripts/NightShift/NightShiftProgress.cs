@@ -8,8 +8,9 @@ using System.Collections.Generic;
 /// The clock runs from the start time to the end time over a fixed real-time length, so a 23:00 to 06:00 shift
 /// played over 20 minutes advances 21 clock minutes every real minute. Times after midnight count as the next day.
 /// A call rings once the clock reaches its time. A call is done once the player hands the patient over; handing the
-/// same patient over again replaces the earlier score. When the shift ends, calls that were not done count as 0%
-/// in the shift average.
+/// same patient over again replaces the earlier score. A ringing call the player has not gone to within its
+/// waiting time times out: <see cref="Miss"/> then settles it at 0%. When the shift ends, calls that were not done
+/// count as 0% in the shift average.
 /// </para>
 /// </summary>
 public class NightShiftProgress
@@ -20,9 +21,12 @@ public class NightShiftProgress
     readonly int endMinutes;
     readonly float lengthSeconds;
     readonly int[] callMinutes;
+    // Clock minutes the patient waits before the call times out
+    readonly int[] waitMinutes;
     readonly int[] percents;
     readonly ScoreLevel[] levels;
     readonly bool[] done;
+    readonly bool[] timedOut;
     // Clock minute the player first went to each call, or -1
     readonly int[] answeredMinutes;
     float elapsedSeconds;
@@ -31,7 +35,12 @@ public class NightShiftProgress
     /// <param name="endTime">Clock time the shift ends, as HH:mm. It is the next day if it is not later than the start.</param>
     /// <param name="lengthMinutes">How many real minutes the shift lasts.</param>
     /// <param name="callTimes">When each call rings, as HH:mm. A time that cannot be read rings from the start.</param>
-    public NightShiftProgress(string startTime, string endTime, float lengthMinutes, IReadOnlyList<string> callTimes)
+    /// <param name="responseMinutes">
+    /// How many clock minutes each patient waits before their call times out. Missing or 0 uses
+    /// <see cref="NightCall.DefaultResponseMinutes"/>.
+    /// </param>
+    public NightShiftProgress(string startTime, string endTime, float lengthMinutes, IReadOnlyList<string> callTimes,
+        IReadOnlyList<int> responseMinutes = null)
     {
         startMinutes = ParseMinutes(startTime, 0);
         int end = ParseMinutes(endTime, startMinutes);
@@ -46,16 +55,27 @@ public class NightShiftProgress
             callMinutes[i] = minutes < 0 ? startMinutes : (minutes < startMinutes ? minutes + MinutesPerDay : minutes);
         }
 
+        waitMinutes = new int[count];
+        for (int i = 0; i < count; i++)
+        {
+            int wait = responseMinutes != null && i < responseMinutes.Count ? responseMinutes[i] : 0;
+            waitMinutes[i] = wait > 0 ? wait : NightCall.DefaultResponseMinutes;
+        }
+
         percents = new int[count];
         levels = new ScoreLevel[count];
         done = new bool[count];
+        timedOut = new bool[count];
         answeredMinutes = new int[count];
         Array.Fill(answeredMinutes, -1);
     }
 
     public int CallCount => callMinutes.Length;
     public int DoneCount { get; private set; }
-    public bool IsComplete => CallCount > 0 && DoneCount == CallCount;
+    /// <summary>How many calls timed out before the player went to them.</summary>
+    public int TimedOutCount { get; private set; }
+    /// <summary>True when every call is either handed over or timed out, so there is nothing left to do.</summary>
+    public bool IsComplete => CallCount > 0 && DoneCount + TimedOutCount == CallCount;
     /// <summary>True once the clock has reached the end of the shift.</summary>
     public bool IsOver => elapsedSeconds >= lengthSeconds;
     /// <summary>How much of the shift has passed, from 0 to 1.</summary>
@@ -64,6 +84,8 @@ public class NightShiftProgress
     public string Clock => Format(startMinutes + (int)Math.Floor(Elapsed01 * (endMinutes - startMinutes)));
     /// <summary>The clock time in minutes since the shift started, used to see which calls are ringing.</summary>
     int ClockMinutes => startMinutes + (int)Math.Floor(Elapsed01 * (endMinutes - startMinutes));
+    /// <summary>The clock time with the part of the minute that has passed, so a waiting time runs down smoothly.</summary>
+    float ExactClockMinutes => startMinutes + (Elapsed01 * (endMinutes - startMinutes));
 
     /// <summary>Moves the clock on by real time. Does nothing once the shift is over.</summary>
     public void Tick(float seconds)
@@ -101,7 +123,7 @@ public class NightShiftProgress
     /// <summary>Records when the player first went to a call. Later visits do not change it.</summary>
     public void Answer(int index)
     {
-        if (IsValid(index) && !done[index] && answeredMinutes[index] < 0)
+        if (IsValid(index) && !IsResolved(index) && answeredMinutes[index] < 0)
         {
             answeredMinutes[index] = ClockMinutes;
         }
@@ -113,16 +135,63 @@ public class NightShiftProgress
     /// <summary>Clock minutes between the call ringing and the player going to it.</summary>
     public int MinutesToAnswer(int index) => IsAnswered(index) ? answeredMinutes[index] - callMinutes[index] : 0;
 
-    /// <summary>A call that was never done and can no longer be, because the shift is over.</summary>
-    public bool IsMissed(int index) => IsValid(index) && IsOver && !done[index];
+    /// <summary>A call that was never done and can no longer be, because it timed out or the shift is over.</summary>
+    public bool IsMissed(int index) => IsValid(index) && !done[index] && (timedOut[index] || IsOver);
+
+    /// <summary>True once <see cref="Miss"/> has settled the call because the patient waited too long.</summary>
+    public bool IsTimedOut(int index) => IsValid(index) && timedOut[index];
+
+    /// <summary>True when the call is handed over or timed out, so nothing more can happen with it.</summary>
+    public bool IsResolved(int index) => IsValid(index) && (done[index] || timedOut[index]);
+
+    /// <summary>
+    /// How much of the patient's waiting time is left, from 1 down to 0. Stays at 1 before the call rings and once
+    /// the player has gone to it, and is 0 once it has timed out.
+    /// </summary>
+    public float TimeLeft01(int index)
+    {
+        if (!IsValid(index))
+        {
+            return 1f;
+        }
+
+        if (timedOut[index])
+        {
+            return 0f;
+        }
+
+        if (done[index] || answeredMinutes[index] >= 0 || !IsRinging(index))
+        {
+            return 1f;
+        }
+
+        float waited = ExactClockMinutes - callMinutes[index];
+        return Math.Clamp(1f - (waited / waitMinutes[index]), 0f, 1f);
+    }
+
+    /// <summary>True when the call is ringing, the player has not gone to it, and its waiting time has run out.</summary>
+    public bool HasTimedOut(int index) => IsRinging(index) && !IsResolved(index) && !IsAnswered(index)
+        && ExactClockMinutes >= callMinutes[index] + waitMinutes[index];
+
+    /// <summary>Settles a call the player did not reach in time. It scores 0% and can no longer be handed over.</summary>
+    public void Miss(int index)
+    {
+        if (!IsValid(index) || IsResolved(index))
+        {
+            return;
+        }
+
+        timedOut[index] = true;
+        TimedOutCount++;
+    }
 
     /// <summary>
     /// Records the score of a hand over for a call. The first hand over is final, so a call cannot be retried for a
-    /// better score. Ignores a call that does not exist.
+    /// better score. Ignores a call that does not exist or has timed out.
     /// </summary>
     public void Complete(int index, int percent, ScoreLevel level)
     {
-        if (!IsValid(index) || done[index])
+        if (!IsValid(index) || IsResolved(index))
         {
             return;
         }
@@ -169,8 +238,10 @@ public class NightShiftProgress
         Array.Clear(percents, 0, percents.Length);
         Array.Clear(levels, 0, levels.Length);
         Array.Clear(done, 0, done.Length);
+        Array.Clear(timedOut, 0, timedOut.Length);
         Array.Fill(answeredMinutes, -1);
         DoneCount = 0;
+        TimedOutCount = 0;
         elapsedSeconds = 0f;
     }
 

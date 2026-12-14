@@ -66,8 +66,9 @@
     transition-timing-function: ease-out-cubic;
 }
 
+/* Focus only shows once the player navigates with the keyboard, so Play is not lit up when the menu opens */
 .menu-button:hover,
-.menu-button:focus {
+.menu--keyboard .menu-button:focus {
     background-image: url("project://database/Assets/9_Sprites/1_UI/QuestionBoxSelect.png?fileID=21300000&guid=649590305d6ca30488da3dcbb98301cb&type=3#QuestionBoxSelect");
 }
 

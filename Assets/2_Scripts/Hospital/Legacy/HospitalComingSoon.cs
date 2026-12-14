@@ -1,10 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Marks a room that is not in use yet. Put it on a child of the room together with a SpriteRenderer that shades
-/// the room; this draws a dark stripe with the text across the middle of that shade, the same way
-/// <see cref="HospitalRoomPicker"/> draws the room names. Rooms without a <see cref="PatientRoom"/> are not
-/// clickable, so this only changes how they look.
+/// Marks a room that is not in use yet on the legacy sprite ward map (Hospital_Legacy scene). Put it on a child of
+/// the room together with a SpriteRenderer that shades the room; this draws a dark stripe with the text across the
+/// middle of that shade. The game's ward map is now HospitalScreen.uxml, which has its own "Coming soon" cards.
 /// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 public class HospitalComingSoon : MonoBehaviour

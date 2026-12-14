@@ -177,6 +177,16 @@ public class MainMenu : MonoBehaviour
         }
     }
 
+    void HandleNavigationMove(NavigationMoveEvent evt)
+    {
+        root.AddToClassList("menu--keyboard");
+    }
+
+    void HandlePointerMove(PointerMoveEvent evt)
+    {
+        root.RemoveFromClassList("menu--keyboard");
+    }
+
     void EnsureBound()
     {
         if (document != null)
@@ -244,6 +254,8 @@ public class MainMenu : MonoBehaviour
         fullscreenToggle.RegisterValueChangedCallback(HandleFullscreenChanged);
         root.focusable = true;
         root.RegisterCallback<KeyDownEvent>(HandleKeyDown);
+        root.RegisterCallback<NavigationMoveEvent>(HandleNavigationMove, TrickleDown.TrickleDown);
+        root.RegisterCallback<PointerMoveEvent>(HandlePointerMove, TrickleDown.TrickleDown);
         GameAudio.RegisterButtonClicks(documentRoot);
         ShowButtons();
     }
@@ -269,6 +281,8 @@ public class MainMenu : MonoBehaviour
         volumeSlider.UnregisterValueChangedCallback(HandleVolumeChanged);
         fullscreenToggle.UnregisterValueChangedCallback(HandleFullscreenChanged);
         root.UnregisterCallback<KeyDownEvent>(HandleKeyDown);
+        root.UnregisterCallback<NavigationMoveEvent>(HandleNavigationMove, TrickleDown.TrickleDown);
+        root.UnregisterCallback<PointerMoveEvent>(HandlePointerMove, TrickleDown.TrickleDown);
         GameAudio.UnregisterButtonClicks(document.rootVisualElement);
         document = null;
     }

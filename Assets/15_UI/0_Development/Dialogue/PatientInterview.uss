@@ -44,6 +44,21 @@
     border-color: rgba(0, 0, 0, 0);
 }
 
+/* The moment a hotspot is clicked it lights up, then fades out (timed in PatientInterviewUI) */
+.portrait-hotspot--flash {
+    border-width: 4px;
+    border-color: rgb(255, 226, 64);
+    background-color: rgba(255, 226, 64, 0.35);
+    border-radius: 8px;
+    transition-property: opacity;
+    transition-duration: 0.4s;
+    transition-timing-function: ease-in;
+}
+
+.portrait-hotspot--fade {
+    opacity: 0;
+}
+
 /* A found hotspot is gone: no outline, and it can't be clicked again */
 .portrait-hotspot--found {
     display: none;

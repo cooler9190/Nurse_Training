@@ -9,9 +9,12 @@ using UnityEngine;
 /// (see <see cref="NightShiftProgress"/>). When the clock reaches a call's time its room starts blinking, a
 /// notice says who is ringing, also during an examination, and the player attends the call by clicking the room
 /// (see <see cref="HospitalRoomPicker"/>). Calls are not announced beforehand.
+/// While a call rings, the ring around the caller's portrait runs down over the call's waiting time
+/// (<see cref="NightCall.responseMinutes"/>). If the player has not gone in when it runs out, the call is missed:
+/// it scores 0% and the room stops ringing.
 /// A call is done when the player hands the patient over (<see cref="HandoverFlow.OnHandedOver"/>), which records
-/// the score. The summary shows when every call is done, which stops the clock, or when the clock reaches the end
-/// of the shift: an interview still running is ended and calls that were not done count as 0%.
+/// the score. The summary shows when every call is done or missed, which stops the clock, or when the clock
+/// reaches the end of the shift: an interview still running is ended and calls that were not done count as 0%.
 /// Missing references are looked up in the scene.
 /// </summary>
 public class NightShiftFlow : MonoBehaviour
@@ -147,6 +150,7 @@ public class NightShiftFlow : MonoBehaviour
 
         screen.SetClock(progress.Clock, progress.Elapsed01);
         AnnounceCalls();
+        UpdateTimers();
         WarnBeforeEnd();
         UpdateStatus(fast);
 
@@ -164,12 +168,14 @@ public class NightShiftFlow : MonoBehaviour
         }
 
         List<string> times = new List<string>();
+        List<int> waits = new List<int>();
         foreach (NightCall call in shift.calls)
         {
             times.Add(call != null ? call.time : string.Empty);
+            waits.Add(call != null ? call.responseMinutes : 0);
         }
 
-        progress = new NightShiftProgress(shift.startTime, shift.endTime, shift.lengthMinutes, times);
+        progress = new NightShiftProgress(shift.startTime, shift.endTime, shift.lengthMinutes, times, waits);
 
         announced = new bool[shift.calls.Count];
         heard = new bool[shift.calls.Count];
@@ -235,7 +241,7 @@ public class NightShiftFlow : MonoBehaviour
         for (int i = 0; progress != null && shift != null && i < shift.calls.Count; i++)
         {
             NightCall call = shift.calls[i];
-            if (call != null && call.patient != null && progress.IsRinging(i) && !progress.IsDone(i) && !into.Contains(call.patient))
+            if (call != null && call.patient != null && progress.IsRinging(i) && !progress.IsResolved(i) && !into.Contains(call.patient))
             {
                 into.Add(call.patient);
             }
@@ -254,7 +260,7 @@ public class NightShiftFlow : MonoBehaviour
         bool upcoming = false;
         for (int i = 0; i < progress.CallCount; i++)
         {
-            if (progress.IsDone(i))
+            if (progress.IsResolved(i))
             {
                 continue;
             }
@@ -275,7 +281,7 @@ public class NightShiftFlow : MonoBehaviour
     {
         for (int i = 0; i < announced.Length; i++)
         {
-            if (announced[i] || !progress.IsRinging(i) || progress.IsDone(i))
+            if (announced[i] || !progress.IsRinging(i) || progress.IsResolved(i))
             {
                 continue;
             }
@@ -294,6 +300,66 @@ public class NightShiftFlow : MonoBehaviour
         }
     }
 
+    // Runs each ringing room's ring down, and settles every call whose patient waited too long
+    void UpdateTimers()
+    {
+        if (progress.IsOver)
+        {
+            return;
+        }
+
+        for (int i = 0; i < callRooms.Length; i++)
+        {
+            if (progress.HasTimedOut(i))
+            {
+                MissCall(i);
+            }
+            else if (announced[i] && callRooms[i] != null && progress.IsRinging(i) && !progress.IsResolved(i))
+            {
+                callRooms[i].SetCallTimer(progress.TimeLeft01(i));
+            }
+        }
+    }
+
+    void MissCall(int index)
+    {
+        progress.Miss(index);
+        StopRoomCall(index);
+
+        NightCall call = shift.calls[index];
+        string who = call != null && call.patient != null ? call.patient.patientDisplayName : "The patient";
+        noticeCall = -1;
+        screen.ShowNotice($"Missed call - {WhereFor(index)}", $"{who} waited too long.", "This call counts as 0%.", true);
+
+        if (!progress.IsComplete)
+        {
+            return;
+        }
+
+        // Nothing is left to do, so the night ends: straight away on the map, after the examination otherwise
+        if (onMap)
+        {
+            StopAllRoomCalls();
+            ShowSummary();
+        }
+        else
+        {
+            summaryPending = true;
+        }
+    }
+
+    // The room the notice names: the call's own room, otherwise the room that holds the patient, otherwise the bed
+    string WhereFor(int index)
+    {
+        NightCall call = shift.calls[index];
+        if (call == null)
+        {
+            return string.Empty;
+        }
+
+        return !string.IsNullOrWhiteSpace(call.room) ? call.room.Trim() : callRooms[index] != null ? callRooms[index].RoomName : call.bed;
+    }
+
     // The bell: a notice on whatever screen the player is on, and a sound once one is assigned on the shift
     void Notify(int index)
     {
@@ -303,9 +369,8 @@ public class NightShiftFlow : MonoBehaviour
             return;
         }
 
-        string where = !string.IsNullOrWhiteSpace(call.room) ? call.room.Trim() : callRooms[index] != null ? callRooms[index].RoomName : call.bed;
         noticeCall = index;
-        screen.ShowNotice($"Nurse call - {where}", $"{call.bed}  |  {progress.CallTime(index)}", HintFor(call), true);
+        screen.ShowNotice($"Nurse call - {WhereFor(index)}", $"{call.bed}  |  {progress.CallTime(index)}", HintFor(call), true);
         if (!shift.callSound.IsNull)
         {
             RuntimeManager.PlayOneShot(shift.callSound);
@@ -333,7 +398,7 @@ public class NightShiftFlow : MonoBehaviour
         for (int i = 0; i < progress.CallCount; i++)
         {
             bool withThem = attending != null && shift.calls[i] != null && shift.calls[i].patient == attending;
-            if (progress.IsRinging(i) && !progress.IsDone(i) && !withThem)
+            if (progress.IsRinging(i) && !progress.IsResolved(i) && !withThem)
             {
                 waiting++;
             }
@@ -341,7 +406,7 @@ public class NightShiftFlow : MonoBehaviour
 
         if (progress.IsComplete)
         {
-            screen.SetStatus("All calls done", false);
+            screen.SetStatus(progress.TimedOutCount > 0 ? "No calls left" : "All calls done", false);
         }
         else if (progress.IsOver)
         {
@@ -423,7 +488,7 @@ public class NightShiftFlow : MonoBehaviour
             // A call the player left without handing over is still waiting, so its room blinks again
             for (int i = 0; progress != null && i < announced.Length; i++)
             {
-                if (announced[i] && progress.IsRinging(i) && !progress.IsDone(i))
+                if (announced[i] && progress.IsRinging(i) && !progress.IsResolved(i))
                 {
                     announced[i] = false;
                 }
@@ -461,7 +526,8 @@ public class NightShiftFlow : MonoBehaviour
         BlockMap(true);
         screen.ShowBriefing(shift.shiftName,
             $"You are on the ward from {shift.startTime} to {shift.endTime}.\n\n"
-            + "When a patient rings, their room blinks. Click the room, examine the patient and hand them over.\n\n"
+            + "When a patient rings, their room lights up with their portrait. Click the room, examine the patient and hand them over.\n\n"
+            + "The ring around the portrait shows how long they will wait. If it runs out before you go in, the call is missed and counts as 0%.\n\n"
             + "A patient who is not handed over by the end of the shift counts as 0%.");
     }
 
@@ -557,6 +623,7 @@ public class NightShiftFlow : MonoBehaviour
                 PatientName = call != null && call.patient != null ? call.patient.patientDisplayName : string.Empty,
                 Response = ResponseFor(i),
                 Done = progress.IsDone(i),
+                Missed = progress.IsTimedOut(i),
                 Percent = progress.Percent(i),
                 Level = progress.Level(i)
             });
@@ -578,6 +645,11 @@ public class NightShiftFlow : MonoBehaviour
             int waited = progress.MinutesToAnswer(index);
             string delay = waited <= 0 ? "straight away" : waited == 1 ? "after 1 minute" : $"after {waited} minutes";
             return $"You went in at {progress.AnswerTime(index)}, {delay}.";
+        }
+
+        if (progress.IsTimedOut(index))
+        {
+            return "You did not get there in time.";
         }
 
         return progress.IsRinging(index) ? "You did not go to this call." : "This call had not rung yet.";
