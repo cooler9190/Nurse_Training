@@ -27,6 +27,13 @@ public class SO_Patient : ScriptableObject
     public string patientDisplayName = "Patient";
     /// <summary>Portrait image. Hotspot rectangles are placed relative to this sprite.</summary>
     public Sprite patientPortrait;
+    [Header("Scene art (optional)")]
+    [Tooltip("A room of this patient's own, shown instead of the usual examination room. Leave empty for the usual one.")]
+    public Sprite sceneBackground;
+    [Tooltip("Where the portrait sits on the scene background: fractions of the background's width and height, from its top left.")]
+    public Rect scenePortraitRect = new Rect(0.25f, 0.1f, 0.5f, 0.9f);
+    [Tooltip("Pictures drawn in front of the portrait, such as a bed rail, placed in the same way as the portrait.")]
+    public List<SceneProp> sceneProps = new List<SceneProp>();
     /// <summary>FMOD event played while the patient's reply is being typed out (e.g. mumbling voice).</summary>
     public EventReference patientDialogueEvent;
     [Tooltip("Pitch multiplier for this patient's dialogue voice. 1 is unchanged, below 1 is deeper, above 1 is higher.")]
@@ -430,6 +437,15 @@ public class AbcdeFinding
         return new RecognizedCue(resolvedId, resolvedTitle, cueDescription ?? string.Empty, CueOrigin.Examination,
             $"ABCDE examination: {letter}");
     }
+}
+
+/// <summary>A picture in a patient's scene that stands in front of the portrait. It cannot be clicked.</summary>
+[Serializable]
+public class SceneProp
+{
+    public Sprite sprite;
+    [Tooltip("Where it sits on the scene background: fractions of the background's width and height, from its top left.")]
+    public Rect normalizedRect;
 }
 
 /// <summary>

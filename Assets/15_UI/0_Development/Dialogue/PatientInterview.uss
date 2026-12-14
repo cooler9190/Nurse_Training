@@ -27,6 +27,23 @@
     border-color: rgb(122, 168, 186);
 }
 
+/* Where the portrait stands in the usual room. A patient with a room of their own places it instead */
+.portrait-frame--room {
+    position: absolute;
+    left: 50%;
+    margin-left: -160px;
+    bottom: 0;
+    width: 570px;
+    height: 880px;
+}
+
+/* A picture in front of the portrait, such as a bed rail */
+.portrait-prop {
+    position: absolute;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
 .portrait {
     position: absolute;
     left: 0;
