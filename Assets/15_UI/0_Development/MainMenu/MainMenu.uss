@@ -22,9 +22,9 @@
 .menu-lockup {
     position: absolute;
     left: 47px;
-    top: 269px;
-    width: 662px;
-    height: 240px;
+    top: 270px;
+    width: 652px;
+    height: 233px;
     background-image: url("project://database/Assets/9_Sprites/1_UI/MainMenu/TitleLockup.png?fileID=21300000&guid=2d8fc3e2954b41928af69492ce6b54ae&type=3#TitleLockup");
     -unity-background-scale-mode: scale-to-fit;
     opacity: 0;

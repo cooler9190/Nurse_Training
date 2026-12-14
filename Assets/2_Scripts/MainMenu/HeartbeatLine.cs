@@ -8,18 +8,18 @@ using UnityEngine.UIElements;
 /// </summary>
 public class HeartbeatLine : VisualElement
 {
-    // The line as it was in the title picture, in picture pixels (1790 x 650)
-    const float ImageWidth = 1790f;
-    const float ImageHeight = 650f;
+    // The line as it was in the title picture, in picture pixels (1763 x 630)
+    const float ImageWidth = 1763f;
+    const float ImageHeight = 630f;
     const float LineThickness = 12f;
     static readonly Vector2[] Points =
     {
-        new Vector2(700f, 487.5f),
-        new Vector2(1088f, 487.5f),
-        new Vector2(1130f, 417f),
-        new Vector2(1186f, 521f),
-        new Vector2(1228f, 487.5f),
-        new Vector2(1775f, 487.5f)
+        new Vector2(693f, 488.5f),
+        new Vector2(1074f, 488.5f),
+        new Vector2(1118f, 415f),
+        new Vector2(1171f, 524f),
+        new Vector2(1216f, 488.5f),
+        new Vector2(1756f, 488.5f)
     };
 
     static readonly Color LineColor = new Color(53f / 255f, 234f / 255f, 198f / 255f, 1f);
