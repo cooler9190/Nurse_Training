@@ -9064,6 +9064,7 @@ MonoBehaviour:
   hospitalRoot: {fileID: 1000001}
   patient: {fileID: 700000006}
   interviewController: {fileID: 700000005}
+  cutscene: {fileID: 0}
   worldCenter: {x: 0, y: 1.945}
   worldSize: {x: 34.52, y: 26.19}
   noticeSeconds: 2.5
@@ -14358,6 +14359,61 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &1084432462
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1084432464}
+  - component: {fileID: 1084432463}
+  m_Layer: 5
+  m_Name: HospitalScreenUpdate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1084432463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1084432462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 41388cc7ccd074444b6c3b98ee51108d, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: f74e775713936764399f8b25c5819832, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1084432464
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1084432462}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1120377660
 GameObject:
   m_ObjectHideFlags: 0
@@ -17866,6 +17922,7 @@ MonoBehaviour:
   handover: {fileID: 2400000007}
   screen: {fileID: 2500000004}
   picker: {fileID: 0}
+  headNurse: {fileID: 0}
   hospitalRoot: {fileID: 1000001}
 --- !u!1 &2600000001
 GameObject:
@@ -17974,6 +18031,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HospitalComingSoon
   text: Coming soon
   viewCamera: {fileID: 0}
+  picker: {fileID: 0}
+  cutscene: {fileID: 0}
 --- !u!1 &2600000005
 GameObject:
   m_ObjectHideFlags: 0
@@ -18081,6 +18140,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HospitalComingSoon
   text: Coming soon
   viewCamera: {fileID: 0}
+  picker: {fileID: 0}
+  cutscene: {fileID: 0}
 --- !u!1 &2600000009
 GameObject:
   m_ObjectHideFlags: 0
@@ -18188,6 +18249,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HospitalComingSoon
   text: Coming soon
   viewCamera: {fileID: 0}
+  picker: {fileID: 0}
+  cutscene: {fileID: 0}
 --- !u!61 &2800000002
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -18244,7 +18307,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9d99609e924d4f09b4119dd0cdeac4b7, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeadNurseOffice
   hoverHighlight: {fileID: 2800000006}
 --- !u!1 &2800000004
@@ -18383,7 +18446,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 41388cc7ccd074444b6c3b98ee51108d, type: 2}
   m_ParentUI: {fileID: 0}
@@ -18406,7 +18469,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e6ea9039b5de4bb693cf954f8769a9be, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeadNurseOfficeUI
 --- !u!114 &2800000014
 MonoBehaviour:
@@ -18418,7 +18481,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d4d16c3344a46e8a92eae9716ba10fe, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeadNurse
   speaker: {fileID: 11400000, guid: 9e3a5c7b2d4f4a6b8c0e1f3a5b7d9c2e, type: 2}
   portrait: {fileID: 0}
@@ -18443,3 +18506,5 @@ SceneRoots:
   - {fileID: 2500000002}
   - {fileID: 2500000006}
   - {fileID: 1850432843}
+  - {fileID: 2800000011}
+  - {fileID: 1084432464}
