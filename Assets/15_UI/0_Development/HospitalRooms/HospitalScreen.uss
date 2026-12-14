@@ -1,0 +1,67 @@
+:root {
+}
+
+.room {
+    color: rgb(255, 66, 66);
+    font-size: 0;
+    width: 480px;
+    height: 490px;
+    position: absolute;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+    background-color: rgba(0, 0, 0, 0);
+    border-left-color: rgba(0, 0, 0, 0);
+    border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgba(0, 0, 0, 0);
+}
+
+.room:hover {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom1Select.png?fileID=21300000&guid=65ffc3200f119444c8ebcb1f45b78dfb&type=3#HospitalRoom1Select");
+    background-color: rgba(255, 255, 255, 0);
+    background-size: 500px 500px;
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    margin-left: 10px;
+    margin-bottom: 0;
+    top: auto;
+    bottom: 2px;
+}
+
+.room2 {
+    position: absolute;
+    width: 480px;
+    height: 490px;
+    background-color: rgba(255, 255, 255, 0);
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+    border-left-color: rgba(0, 0, 0, 0);
+    border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgba(0, 0, 0, 0);
+    font-size: 0;
+}
+
+.room2:hover {
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom2Select.png?fileID=21300000&guid=2629d20f0ce4c5243a5893e66039f327&type=3#HospitalRoom2Select");
+    background-size: 500px 500px;
+    margin-left: 10px;
+    bottom: 0;
+    left: 1px;
+}
+
+.room3 {
+    position: absolute;
+    width: 480px;
+    height: 490px;
+    color: rgba(27, 27, 27, 0);
+    background-color: rgba(0, 0, 0, 0);
+    border-left-color: rgba(0, 0, 0, 0);
+    border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgba(0, 0, 0, 0);
+}
+
+.room3:hover {
+    background-image: url("project://database/Assets/9_Sprites/1_UI/HospitalRooms/HospitalRoom3Select.png?fileID=21300000&guid=265db48d42395af4cb8f852793d679da&type=3#HospitalRoom3Select");
+    background-size: 500px 500px;
+    margin-left: 10px;
+}
