@@ -222,15 +222,15 @@ public static class HintGenerator
         string frustration = FrustrationNote(name, state.shared.frustration);
         if (!state.shared.teamTalkDone && patient.sharedDecision != null && patient.sharedDecision.HasTeamTalk)
         {
-            ApproachTalk gentle = Gentlest(patient.sharedDecision.teamTalk);
+            ApproachTalk best = Calmest(patient.sharedDecision.teamTalk);
             switch (level)
             {
                 case 0:
-                    return Given($"Start with the team talk: explain to {name} what is going on, and listen to their worries before you push a plan.");
+                    return Given($"Start with the team talk: tell {name} what is going on. Think about how they want to be spoken to, not just what sounds nicest.");
                 case 1:
-                    return Given($"Pick the explanation where you take their concerns seriously and offer to decide together. Do not blame, do not order.{frustration}");
+                    return Given($"Look at what {name} has told you and how they talk. Some patients want comfort, others want you to get to the point. Do not blame, do not order.{frustration}");
                 default:
-                    return Given($"The one to pick is: \"{SharedDecisionSession.ChoiceText(gentle)}\".{frustration}");
+                    return Given($"The one to pick is: \"{SharedDecisionSession.ChoiceText(best)}\".{frustration}");
             }
         }
 
@@ -254,27 +254,26 @@ public static class HintGenerator
         }
 
         string title = string.IsNullOrEmpty(next.title) ? next.id : next.title;
-        ApproachTalk gentleOptions = Gentlest(next.sharedDecision.optionsTalk);
+        ApproachTalk bestOptions = Calmest(next.sharedDecision.optionsTalk);
         switch (level)
         {
             case 0:
-                return Given($"For \"{title}\": explain the options openly, with their pros and cons, and let {name} choose. Do not tell them what to do.{frustration}");
+                return Given($"For \"{title}\": think about what {name} needs from you. Some patients want everything explained gently, others want you to get to the point. Watch how they react.{frustration}");
             case 1:
-                return Given($"For \"{title}\": go for the gentle explanation: \"{SharedDecisionSession.ChoiceText(gentleOptions)}\". Only steer towards a treatment once {name} is calm.{frustration}");
+                return Given($"For \"{title}\": {name} responds best to this: \"{SharedDecisionSession.ChoiceText(bestOptions)}\". Only steer towards a treatment once {name} is calm.{frustration}");
             default:
-                return Given($"For \"{title}\": go for the gentle explanation: \"{SharedDecisionSession.ChoiceText(gentleOptions)}\". The treatment to end up with is \"{next.sharedDecision.Recommended.title}\".{frustration}");
+                return Given($"For \"{title}\": {name} responds best to this: \"{SharedDecisionSession.ChoiceText(bestOptions)}\". The treatment to end up with is \"{next.sharedDecision.Recommended.title}\".{frustration}");
         }
     }
 
     static bool HasTalk(Diagnosis diagnosis) => diagnosis != null && diagnosis.sharedDecision != null && diagnosis.sharedDecision.HasScript;
 
-    // The collaborative choice, or failing that the one that calms the patient most
-    static ApproachTalk Gentlest(List<ApproachTalk> talks)
+    // Patients differ in which style suits them, so the best choice is the one that calms this patient most
+    static ApproachTalk Calmest(List<ApproachTalk> talks)
     {
         return talks
             .Where(talk => talk != null && talk.HasText)
-            .OrderBy(talk => talk.style == CommunicationStyle.Collaborative ? 0 : 1)
-            .ThenBy(talk => talk.frustrationChange)
+            .OrderBy(talk => talk.frustrationChange)
             .FirstOrDefault();
     }
 

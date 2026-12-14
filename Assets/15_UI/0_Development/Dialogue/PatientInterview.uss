@@ -44,9 +44,9 @@
     border-color: rgba(0, 0, 0, 0);
 }
 
+/* A found hotspot is gone: no outline, and it can't be clicked again */
 .portrait-hotspot--found {
-    background-color: rgba(232, 244, 248, 0.12);
-    border-color: rgba(232, 244, 248, 0.9);
+    display: none;
 }
 
 .question-panel {

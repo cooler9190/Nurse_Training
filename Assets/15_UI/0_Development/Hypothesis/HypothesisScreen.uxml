@@ -22,7 +22,7 @@
             <ui:VisualElement name="ranking-zone" class="hypothesis-half ranking-zone">
                 <ui:Label text="Rank by severity and urgency" class="hypothesis-panel-title"/>
                 <ui:Label name="ranking-hint" text="Drag cue cards here. Put the most severe and urgent cue at the top." class="hypothesis-hint"/>
-                <ui:ScrollView name="ranking-list" class="ranking-list"/>
+                <ui:ScrollView name="ranking-list" class="ranking-list tutorial-highlight-inside"/>
             </ui:VisualElement>
             <ui:VisualElement name="diagnosis-zone" class="hypothesis-half diagnosis-zone">
                 <ui:Label text="Diagnoses" class="hypothesis-panel-title"/>
@@ -39,7 +39,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="hand" picking-mode="Ignore" class="hand"/>
+        <ui:VisualElement name="hand" picking-mode="Ignore" class="hand tutorial-highlight-under"/>
         <ui:VisualElement name="drag-layer" picking-mode="Ignore" class="drag-layer"/>
         <ui:VisualElement name="share-dialogue" class="share-dialogue" style="display: none;">
             <ui:Label name="share-stage" text="Team talk" class="share-stage"/>

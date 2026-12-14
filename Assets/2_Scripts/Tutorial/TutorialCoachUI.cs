@@ -28,6 +28,12 @@ public class TutorialCoachUI : MonoBehaviour
     const float ResolveSeconds = 0.5f;
     const float HighlightPadding = 6f;
     const float PulsesPerSecond = 1.2f;
+    // Targets with one of these classes get their frame inside themselves instead of in the tutorial's layer
+    // above every screen, so cards that are drawn later on their screen (a hovered, enlarged card) cover it.
+    // "Under" puts the frame below the target's own children, for card hands. "Inside" puts it above them.
+    const string FrameUnderClass = "tutorial-highlight-under";
+    const string FrameInsideClass = "tutorial-highlight-inside";
+    static readonly Color FrameColor = new Color(1f, 214f / 255f, 92f / 255f, 1f);
 
     [Tooltip("Seconds between each typed character when the speaker has no speed of its own. Lower is faster.")]
     [SerializeField, Range(0.005f, 0.1f)] float defaultTextSpeed = 0.02f;
@@ -49,6 +55,8 @@ public class TutorialCoachUI : MonoBehaviour
     readonly List<VisualElement> targetElements = new List<VisualElement>();
     readonly List<Collider2D> targetColliders = new List<Collider2D>();
     readonly List<VisualElement> frames = new List<VisualElement>();
+    readonly Dictionary<VisualElement, VisualElement> hostedFrames = new Dictionary<VisualElement, VisualElement>();
+    readonly List<VisualElement> staleHosts = new List<VisualElement>();
     float nextResolve;
 
     /// <summary>True while a line is still being typed.</summary>
@@ -69,6 +77,7 @@ public class TutorialCoachUI : MonoBehaviour
     {
         StopAllCoroutines();
         typing = null;
+        ClearHostedFrames();
         if (coach != null) { coach.UnregisterCallback<PointerDownEvent>(HandlePointerDown); }
         if (skipButton != null) { skipButton.clicked -= HandleSkip; }
         if (document != null) { GameAudio.UnregisterButtonClicks(document.rootVisualElement); }
@@ -120,6 +129,30 @@ public class TutorialCoachUI : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// The box in screen pixels, measured from the top-left like IMGUI, so on-screen GUI drawn above every
+    /// UI Toolkit screen can keep clear of it. False while the box is hidden.
+    /// </summary>
+    public bool TryGetScreenRect(out Rect rect)
+    {
+        rect = default;
+        if (coach == null || coach.panel == null || coach.resolvedStyle.display == DisplayStyle.None)
+        {
+            return false;
+        }
+
+        Rect bound = coach.worldBound;
+        float panelWidth = coach.panel.visualTree.layout.width;
+        if (float.IsNaN(bound.width) || float.IsNaN(panelWidth) || panelWidth < 1f || bound.width < 1f)
+        {
+            return false;
+        }
+
+        float scale = Screen.width / panelWidth;
+        rect = new Rect(bound.x * scale, bound.y * scale, bound.width * scale, bound.height * scale);
+        return true;
+    }
+
     public void SetPlacement(TutorialCoachPlacement placement)
     {
         coach?.EnableInClassList("tutorial-coach--left", placement == TutorialCoachPlacement.Left);
@@ -165,6 +198,7 @@ public class TutorialCoachUI : MonoBehaviour
 
         targetElements.Clear();
         targetColliders.Clear();
+        ClearHostedFrames();
         nextResolve = 0f;
         for (int i = 0; i < frames.Count; i++)
         {
@@ -208,6 +242,22 @@ public class TutorialCoachUI : MonoBehaviour
                 targetColliders.Add(collider);
             }
         }
+
+        // Targets that were rebuilt or are no longer named take their frame with them
+        staleHosts.Clear();
+        foreach (VisualElement host in hostedFrames.Keys)
+        {
+            if (!targetElements.Contains(host))
+            {
+                staleHosts.Add(host);
+            }
+        }
+
+        foreach (VisualElement host in staleHosts)
+        {
+            hostedFrames[host].RemoveFromHierarchy();
+            hostedFrames.Remove(host);
+        }
     }
 
     void UpdateFrames()
@@ -215,7 +265,12 @@ public class TutorialCoachUI : MonoBehaviour
         int used = 0;
         foreach (VisualElement element in targetElements)
         {
-            if (IsShown(element))
+            bool under = element.ClassListContains(FrameUnderClass);
+            if (under || element.ClassListContains(FrameInsideClass))
+            {
+                PlaceHostedFrame(element, under);
+            }
+            else if (IsShown(element))
             {
                 PlaceFrame(used++, element.worldBound);
             }
@@ -236,7 +291,72 @@ public class TutorialCoachUI : MonoBehaviour
         }
 
         float pulse = 0.5f + (0.5f * Mathf.Sin(Time.unscaledTime * PulsesPerSecond * Mathf.PI * 2f));
-        highlightLayer.style.opacity = 0.45f + (0.55f * pulse);
+        float opacity = 0.45f + (0.55f * pulse);
+        highlightLayer.style.opacity = opacity;
+        foreach (VisualElement frame in hostedFrames.Values)
+        {
+            frame.style.opacity = opacity;
+        }
+    }
+
+    // The frame lies just inside the host's edges, since a scroll view would clip anything outside them.
+    // It is styled here because the host's screen does not load the tutorial's style sheet.
+    void PlaceHostedFrame(VisualElement host, bool under)
+    {
+        if (!hostedFrames.TryGetValue(host, out VisualElement frame))
+        {
+            frame = new VisualElement { pickingMode = PickingMode.Ignore };
+            frame.style.position = Position.Absolute;
+            frame.style.left = 0f;
+            frame.style.top = 0f;
+            frame.style.right = 0f;
+            frame.style.bottom = 0f;
+            frame.style.borderTopWidth = 4f;
+            frame.style.borderRightWidth = 4f;
+            frame.style.borderBottomWidth = 4f;
+            frame.style.borderLeftWidth = 4f;
+            frame.style.borderTopColor = FrameColor;
+            frame.style.borderRightColor = FrameColor;
+            frame.style.borderBottomColor = FrameColor;
+            frame.style.borderLeftColor = FrameColor;
+            frame.style.borderTopLeftRadius = 10f;
+            frame.style.borderTopRightRadius = 10f;
+            frame.style.borderBottomLeftRadius = 10f;
+            frame.style.borderBottomRightRadius = 10f;
+            hostedFrames.Add(host, frame);
+        }
+
+        // Clearing the host's children removes the frame too, and new children are added after it
+        bool attached = frame.hierarchy.parent == host;
+        if (under)
+        {
+            if (!attached)
+            {
+                host.hierarchy.Insert(0, frame);
+            }
+            else if (host.hierarchy.IndexOf(frame) != 0)
+            {
+                frame.SendToBack();
+            }
+        }
+        else if (!attached)
+        {
+            host.hierarchy.Add(frame);
+        }
+        else if (host.hierarchy.IndexOf(frame) != host.hierarchy.childCount - 1)
+        {
+            frame.BringToFront();
+        }
+    }
+
+    void ClearHostedFrames()
+    {
+        foreach (VisualElement frame in hostedFrames.Values)
+        {
+            frame.RemoveFromHierarchy();
+        }
+
+        hostedFrames.Clear();
     }
 
     void PlaceFrame(int index, Rect world)

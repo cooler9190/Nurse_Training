@@ -39,47 +39,6 @@
     translate: 0 0;
 }
 
-/* The ward clock, as on the map */
-.menu-clock {
-    position: absolute;
-    right: 48px;
-    top: 44px;
-    width: 198px;
-    padding: 6px 22px 14px 22px;
-    background-color: rgba(12, 30, 42, 0.94);
-    border-radius: 10px;
-    border-width: 2px;
-    border-color: rgb(122, 168, 186);
-    opacity: 0;
-    transition-property: opacity;
-    transition-duration: 0.8s;
-    transition-delay: 0.5s;
-}
-
-.menu--ready .menu-clock {
-    opacity: 1;
-}
-
-.menu-clock-time {
-    color: rgb(240, 200, 96);
-    font-size: 44px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-
-.menu-clock-track {
-    height: 6px;
-    background-color: rgb(40, 66, 82);
-    border-radius: 3px;
-}
-
-.menu-clock-fill {
-    width: 12%;
-    height: 6px;
-    background-color: rgb(240, 200, 96);
-    border-radius: 3px;
-}
-
 .menu-buttons {
     position: absolute;
     left: 1262px;
@@ -121,14 +80,6 @@
 .menu-button--2 { transition-delay: 0.27s; }
 .menu-button--3 { transition-delay: 0.39s; }
 .menu-button--4 { transition-delay: 0.51s; }
-
-.menu-footer {
-    position: absolute;
-    left: 48px;
-    bottom: 26px;
-    color: rgba(191, 233, 228, 0.8);
-    font-size: 18px;
-}
 
 .menu-dim {
     position: absolute;

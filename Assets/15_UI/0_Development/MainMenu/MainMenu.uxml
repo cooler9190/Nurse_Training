@@ -3,19 +3,12 @@
     <ui:VisualElement name="menu-root" class="menu-root">
         <ui:VisualElement name="menu-background" class="menu-background" picking-mode="Ignore" />
         <ui:VisualElement name="menu-lockup" class="menu-lockup" picking-mode="Ignore" />
-        <ui:VisualElement name="menu-clock" class="menu-clock" picking-mode="Ignore">
-            <ui:Label text="23:00" class="menu-clock-time" picking-mode="Ignore" />
-            <ui:VisualElement class="menu-clock-track" picking-mode="Ignore">
-                <ui:VisualElement class="menu-clock-fill" picking-mode="Ignore" />
-            </ui:VisualElement>
-        </ui:VisualElement>
         <ui:VisualElement name="menu-buttons" class="menu-buttons">
             <ui:Button name="menu-play" text="Play" class="menu-button menu-button--1" />
             <ui:Button name="menu-options" text="Options" class="menu-button menu-button--2" />
             <ui:Button name="menu-credits" text="Credits" class="menu-button menu-button--3" />
             <ui:Button name="menu-quit" text="Quit" class="menu-button menu-button--4" />
         </ui:VisualElement>
-        <ui:Label name="menu-footer" text="Clinical reasoning training for nurses" class="menu-footer" picking-mode="Ignore" />
         <ui:VisualElement name="menu-dim" class="menu-dim" />
         <ui:VisualElement name="menu-options-panel" class="menu-panel">
             <ui:Label text="Options" class="menu-panel-title" />

@@ -49,7 +49,7 @@
                 <ui:Label text="E" picking-mode="Ignore" class="abcde-letter"/>
             </ui:Button>
         </ui:VisualElement>
-        <ui:VisualElement name="diagnosis-hand" picking-mode="Ignore" class="diagnosis-hand" style="display: none;"/>
+        <ui:VisualElement name="diagnosis-hand" picking-mode="Ignore" class="diagnosis-hand tutorial-highlight-under" style="display: none;"/>
         <ui:VisualElement name="interview-drag-layer" picking-mode="Ignore" class="interview-drag-layer"/>
         <ui:VisualElement name="patient-folder" class="patient-folder">
             <ui:VisualElement name="folder-panel" class="folder-panel">

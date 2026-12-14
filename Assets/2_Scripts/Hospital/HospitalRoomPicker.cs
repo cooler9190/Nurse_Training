@@ -3,6 +3,8 @@ using UnityEngine;
 // Hospital map controller: hover/click a patient room to open its examination, return to the map when it ends
 public class HospitalRoomPicker : MonoBehaviour
 {
+    const string CallBadgeText = "NURSE CALL";
+
     [SerializeField] Camera viewCamera;
     [SerializeField] GameObject hospitalRoot;
     [SerializeField] Patient patient;
@@ -17,6 +19,7 @@ public class HospitalRoomPicker : MonoBehaviour
     PatientRoom hovered;
     HeadNurseOffice hoveredOffice;
     HeadNurse headNurse;
+    TutorialCoachUI tutorialCoach;
     string notice;
     float noticeUntil;
     int lastScreenWidth;
@@ -49,6 +52,7 @@ public class HospitalRoomPicker : MonoBehaviour
         }
 
         headNurse = FindAnyObjectByType<HeadNurse>(FindObjectsInactive.Include);
+        tutorialCoach = FindAnyObjectByType<TutorialCoachUI>(FindObjectsInactive.Include);
     }
 
     bool AnyRoomCalling()
@@ -253,6 +257,9 @@ public class HospitalRoomPicker : MonoBehaviour
         // Spacing follows the font, which follows the screen height, so the labels keep their proportions at any size
         float padX = labelStyle.fontSize * 0.3f;
         float padY = labelStyle.fontSize * 0.15f;
+        // IMGUI would draw over the head nurse's box, so anything under it is left out
+        Rect coachRect = default;
+        bool hasCoach = tutorialCoach != null && tutorialCoach.isActiveAndEnabled && tutorialCoach.TryGetScreenRect(out coachRect);
         for (int i = 0; i < labels.Length; i++)
         {
             HospitalLabel label = labels[i];
@@ -264,6 +271,13 @@ public class HospitalRoomPicker : MonoBehaviour
             Vector3 screen = viewCamera.WorldToScreenPoint(label.WorldPosition);
             Vector2 size = labelStyle.CalcSize(new GUIContent(label.Text));
             Rect rect = new Rect(screen.x - (size.x * 0.5f) - padX, Screen.height - screen.y - (size.y * 0.5f) - padY, size.x + (padX * 2f), size.y + (padY * 2f));
+            PatientRoom calling = label.GetComponent<PatientRoom>();
+            bool isCalling = calling != null && calling.IsCalling;
+            if (hasCoach && (rect.Overlaps(coachRect) || (isCalling && CallBadgeRect(rect).Overlaps(coachRect))))
+            {
+                continue;
+            }
+
             bool isHovered = hovered != null && label.gameObject == hovered.gameObject;
             GUI.color = isHovered ? new Color(1f, 0.9f, 0.45f, 1f) : Color.white;
             GUI.Box(rect, GUIContent.none);
@@ -271,8 +285,7 @@ public class HospitalRoomPicker : MonoBehaviour
             GUI.Label(rect, label.Text, labelStyle);
 
             // A room that is calling the nurse gets a blinking badge above its name
-            PatientRoom calling = label.GetComponent<PatientRoom>();
-            if (calling != null && calling.IsCalling)
+            if (isCalling)
             {
                 DrawCallBadge(rect, calling);
             }
@@ -286,22 +299,30 @@ public class HospitalRoomPicker : MonoBehaviour
         if (!string.IsNullOrEmpty(notice) && Time.unscaledTime < noticeUntil)
         {
             Rect noticeRect = new Rect(0f, hintStyle.fontSize * 0.5f, Screen.width, barHeight);
-            GUI.Box(new Rect(Screen.width * 0.25f, noticeRect.y, Screen.width * 0.5f, barHeight), GUIContent.none);
-            GUI.Label(noticeRect, notice, hintStyle);
+            Rect noticeBox = new Rect(Screen.width * 0.25f, noticeRect.y, Screen.width * 0.5f, barHeight);
+            if (!hasCoach || !noticeBox.Overlaps(coachRect))
+            {
+                GUI.Box(noticeBox, GUIContent.none);
+                GUI.Label(noticeRect, notice, hintStyle);
+            }
         }
+    }
+
+    Rect CallBadgeRect(Rect labelRect)
+    {
+        Vector2 size = labelStyle.CalcSize(new GUIContent(CallBadgeText));
+        float width = Mathf.Max(labelRect.width, size.x + (labelStyle.fontSize * 0.75f));
+        float gap = labelStyle.fontSize * 0.22f;
+        return new Rect(labelRect.center.x - (width * 0.5f), labelRect.y - labelRect.height - gap, width, labelRect.height);
     }
 
     void DrawCallBadge(Rect labelRect, PatientRoom room)
     {
-        const string text = "NURSE CALL";
-        Vector2 size = labelStyle.CalcSize(new GUIContent(text));
-        float width = Mathf.Max(labelRect.width, size.x + (labelStyle.fontSize * 0.75f));
-        float gap = labelStyle.fontSize * 0.22f;
-        Rect badge = new Rect(labelRect.center.x - (width * 0.5f), labelRect.y - labelRect.height - gap, width, labelRect.height);
+        Rect badge = CallBadgeRect(labelRect);
         GUI.color = Color.Lerp(new Color(0.45f, 0.08f, 0.08f, 1f), room.CallColor, room.CallPulse);
         GUI.DrawTexture(badge, Texture2D.whiteTexture);
         GUI.color = Color.white;
-        GUI.Label(badge, text, labelStyle);
+        GUI.Label(badge, CallBadgeText, labelStyle);
     }
 
     void EnsureStyles()
