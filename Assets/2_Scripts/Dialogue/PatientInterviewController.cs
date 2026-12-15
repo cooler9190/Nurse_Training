@@ -20,6 +20,11 @@ using UnityEngine;
 /// <para>
 /// Each question and each ABCDE step can only be used once per interview.
 /// </para>
+/// <para>
+/// The controller also keeps the patient's pose (see <see cref="SO_Patient.poses"/>): it starts in the
+/// saved pose or the starting pose, changes when a question's reply or a dialogue line names one, and is
+/// saved with the progress. A pose changed by lines that are cut short is put back.
+/// </para>
 /// </summary>
 public class PatientInterviewController : MonoBehaviour
 {
@@ -51,8 +56,13 @@ public class PatientInterviewController : MonoBehaviour
     string pendingQuestionId;
     int pendingExamination = -1;
     Coroutine spokenLine;
+    string currentPose;
+    // The pose before the lines now playing, put back if they are cut short
+    string poseBeforeLines;
 
     public bool IsPlaying => isPlaying;
+    /// <summary>Id of the pose the patient is in. Empty means the portrait.</summary>
+    public string CurrentPose => currentPose;
     /// <summary>True while a question or ABCDE line is still being shown.</summary>
     public bool IsBusy => isBusy;
 
@@ -124,6 +134,10 @@ public class PatientInterviewController : MonoBehaviour
             examined[(int)progress.examinedLetters[i]] = true;
         }
 
+        currentPose = !string.IsNullOrWhiteSpace(progress.pose) ? progress.pose : interview.startingPose;
+        poseBeforeLines = currentPose;
+        interviewUI.SetPortrait(interview.PoseSprite(currentPose));
+
         if (interview.questions != null)
         {
             for (int i = 0; i < interview.questions.Count; i++)
@@ -185,6 +199,11 @@ public class PatientInterviewController : MonoBehaviour
             pendingExamination = -1;
         }
 
+        if (isBusy)
+        {
+            currentPose = poseBeforeLines;
+        }
+
         SaveProgress();
 
         StopAllCoroutines();
@@ -192,6 +211,8 @@ public class PatientInterviewController : MonoBehaviour
         isPlaying = false;
         isBusy = false;
         interview = null;
+        currentPose = null;
+        poseBeforeLines = null;
         askedIds.Clear();
         unlockedIds.Clear();
 
@@ -261,13 +282,14 @@ public class PatientInterviewController : MonoBehaviour
     {
         isBusy = true;
         skipRequested = false;
+        poseBeforeLines = currentPose;
         interviewUI.SetQuestionsEnabled(false);
         RefreshQuestions();
 
         List<DialogueLine> lines = new List<DialogueLine>
         {
             new DialogueLine(DialogueSpeaker.Nurse, question.questionText),
-            new DialogueLine(DialogueSpeaker.Patient, question.patientResponse)
+            new DialogueLine(DialogueSpeaker.Patient, question.patientResponse) { pose = question.replyPose }
         };
         if (question.followUpLines != null)
         {
@@ -357,6 +379,7 @@ public class PatientInterviewController : MonoBehaviour
 
         isBusy = true;
         skipRequested = false;
+        poseBeforeLines = currentPose;
         interviewUI.SetQuestionsEnabled(false);
         yield return PlayLinesRoutine(lines);
         isBusy = false;
@@ -390,6 +413,7 @@ public class PatientInterviewController : MonoBehaviour
                 yield return WaitForClick();
             }
 
+            ShowPose(line.pose);
             interviewUI.SetSpeakerName(SpeakerName(line));
             yield return TypeLine(line.text.Trim(), VoiceFor(line));
             waitBeforeNext = true;
@@ -475,6 +499,40 @@ public class PatientInterviewController : MonoBehaviour
     }
 
     /// <summary>
+    /// Puts the patient in the pose with this id (see <see cref="SO_Patient.poses"/>), e.g. from
+    /// <see cref="Patient"/> when frustration changes. An empty id keeps the current pose.
+    /// </summary>
+    public void SetPose(string poseId)
+    {
+        if (!ShowPose(poseId) || isBusy)
+        {
+            return;
+        }
+
+        poseBeforeLines = currentPose;
+        SaveProgress();
+    }
+
+    /// <summary>Swaps the portrait for the pose's picture. Returns false when nothing changed.</summary>
+    bool ShowPose(string poseId)
+    {
+        if (!isPlaying || interview == null || string.IsNullOrWhiteSpace(poseId))
+        {
+            return false;
+        }
+
+        string pose = poseId.Trim();
+        if (pose == currentPose)
+        {
+            return false;
+        }
+
+        currentPose = pose;
+        interviewUI.SetPortrait(interview.PoseSprite(pose));
+        return true;
+    }
+
+    /// <summary>
     /// Makes extra questions available from outside the interview flow (e.g. when <see cref="Patient"/>
     /// recognizes a visual hotspot cue). They are added to the bottom of the list, which is only
     /// refreshed if something new was unlocked.
@@ -522,6 +580,7 @@ public class PatientInterviewController : MonoBehaviour
             }
         }
 
+        progress.pose = currentPose;
         PatientProgressStore.Save();
     }
 

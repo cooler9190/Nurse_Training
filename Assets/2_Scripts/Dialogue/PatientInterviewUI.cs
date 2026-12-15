@@ -491,6 +491,13 @@ public class PatientInterviewUI : MonoBehaviour
         }
     }
 
+    /// <summary>Swaps the patient's picture, e.g. for another pose. Hotspots and props stay where they are.</summary>
+    public void SetPortrait(Sprite sprite)
+    {
+        EnsureBound();
+        ApplyPortrait(sprite);
+    }
+
     /// <summary>Sets the portrait image (or clears it) and re-fits it to the frame.</summary>
     void ApplyPortrait(Sprite sprite)
     {
@@ -608,16 +615,32 @@ public class PatientInterviewUI : MonoBehaviour
                 continue;
             }
 
-            Rect rect = prop.normalizedRect;
             VisualElement element = new VisualElement { pickingMode = PickingMode.Ignore };
             element.AddToClassList("portrait-prop");
-            element.style.left = Length.Percent((rect.x - spot.x) / spot.width * 100f);
-            element.style.top = Length.Percent((rect.y - spot.y) / spot.height * 100f);
-            element.style.width = Length.Percent(rect.width / spot.width * 100f);
-            element.style.height = Length.Percent(rect.height / spot.height * 100f);
+            PlaceOnPortrait(element, SceneToPortrait(prop.normalizedRect, spot));
             element.style.backgroundImage = new StyleBackground(prop.sprite);
             portrait.Insert(index++, element);
         }
+    }
+
+    /// <summary>Converts a rect in fractions of the scene background into fractions of the portrait standing at <paramref name="spot"/>.</summary>
+    static Rect SceneToPortrait(Rect rect, Rect spot)
+    {
+        return new Rect(
+            (rect.x - spot.x) / spot.width,
+            (rect.y - spot.y) / spot.height,
+            rect.width / spot.width,
+            rect.height / spot.height);
+    }
+
+    /// <summary>Positions a child of the portrait with a rect in fractions of the portrait, so it follows the portrait's size.</summary>
+    static void PlaceOnPortrait(VisualElement element, Rect rect)
+    {
+        element.style.position = Position.Absolute;
+        element.style.left = Length.Percent(rect.x * 100f);
+        element.style.top = Length.Percent(rect.y * 100f);
+        element.style.width = Length.Percent(rect.width * 100f);
+        element.style.height = Length.Percent(rect.height * 100f);
     }
 
     /// <summary>
@@ -658,7 +681,8 @@ public class PatientInterviewUI : MonoBehaviour
 
     /// <summary>
     /// Creates one absolutely positioned element per hotspot inside the portrait. Positions are
-    /// percentages of the portrait size, so they follow the image when it is resized.
+    /// percentages of the portrait size, so they follow the image when it is resized. Hotspots placed on
+    /// the scene are converted the same way as scene props, and skipped when the patient has no scene.
     /// </summary>
     void RebuildHotspots(IReadOnlyList<VisualHotspot> hotspots)
     {
@@ -681,19 +705,26 @@ public class PatientInterviewUI : MonoBehaviour
                 continue;
             }
 
-            string hotspotId = hotspot.id;
             Rect rect = hotspot.normalizedRect;
+            if (hotspot.onScene)
+            {
+                Rect spot = scenePatient != null ? scenePatient.scenePortraitRect : default;
+                if (spot.width <= 0f || spot.height <= 0f)
+                {
+                    continue;
+                }
+
+                rect = SceneToPortrait(rect, spot);
+            }
+
+            string hotspotId = hotspot.id;
             VisualElement element = new VisualElement
             {
                 name = HotspotElementName(hotspotId),
                 pickingMode = PickingMode.Position
             };
             element.AddToClassList("portrait-hotspot");
-            element.style.position = Position.Absolute;
-            element.style.left = Length.Percent(rect.x * 100f);
-            element.style.top = Length.Percent(rect.y * 100f);
-            element.style.width = Length.Percent(rect.width * 100f);
-            element.style.height = Length.Percent(rect.height * 100f);
+            PlaceOnPortrait(element, rect);
             if (foundHotspotIds.Contains(hotspotId))
             {
                 element.AddToClassList("portrait-hotspot--found");

@@ -349,8 +349,18 @@ public class Patient : MonoBehaviour
             return;
         }
 
-        interviewUI.SetFrustration(session.Frustration, true);
+        ShowFrustration(session.Frustration);
         ApplyPrompt(session.BeginTeamTalk(profile != null ? profile.sharedDecision : null, PatientName));
+    }
+
+    /// <summary>Updates the frustration meter and puts the patient in the pose for that frustration, if one is set.</summary>
+    void ShowFrustration(int frustration)
+    {
+        interviewUI.SetFrustration(frustration, true);
+        if (interviewController != null && profile != null)
+        {
+            interviewController.SetPose(profile.FrustrationPoseFor(frustration));
+        }
     }
 
     void HandleDiagnosisDropped(Diagnosis diagnosis)
@@ -386,7 +396,7 @@ public class Patient : MonoBehaviour
             prompt.Lines.AddRange(session.Closing());
         }
 
-        interviewUI.SetFrustration(prompt.Frustration, true);
+        ShowFrustration(prompt.Frustration);
         interviewUI.ClearShareChoices();
         if (prompt.Lines.Count == 0)
         {

@@ -3,12 +3,13 @@ using UnityEngine;
 
 /// <summary>
 /// Custom Inspector for <see cref="SO_Patient"/> assets. Draws the normal fields, then a preview of
-/// the patient portrait with every <see cref="VisualHotspot"/> drawn on top as a rectangle.
+/// the patient portrait with every <see cref="VisualHotspot"/> drawn on top as a rectangle. Hotspots with
+/// <c>onScene</c> ticked get a second preview of the scene background, with the patient and props in place.
 /// <para>
 /// How it works: click a hotspot to select it, drag it to move it, or drag the small square in its
 /// bottom-right corner to resize it. Mouse movement in pixels is converted to the 0-1 normalized
 /// space stored in <c>VisualHotspot.normalizedRect</c>, and rects are clamped to stay inside the
-/// portrait. Each drag is collapsed into a single Undo step.
+/// picture. Each drag is collapsed into a single Undo step.
 /// </para>
 /// Add or remove hotspots through the regular <c>Visual Hotspots</c> list above the preview.
 /// </summary>
@@ -17,7 +18,7 @@ using UnityEngine;
 public class SO_PatientEditor : Editor
 {
     const float PreviewMaxHeight = 420f;
-    // Smallest allowed hotspot size, as a fraction of the portrait.
+    // Smallest allowed hotspot size, as a fraction of the picture.
     const float MinNormalizedSize = 0.02f;
     const float ResizeHandleSize = 12f;
 
@@ -46,19 +47,44 @@ public class SO_PatientEditor : Editor
         EditorGUILayout.HelpBox(
             "Drag a region to move it. Drag the corner of the selected region to resize it. Positions are 0 to 1 from the top-left of the portrait.",
             MessageType.None);
-        DrawPreview();
+        DrawPreview("patientPortrait", false, "Assign a portrait sprite");
+
+        if (serializedObject.FindProperty("sceneBackground").objectReferenceValue != null || HasSceneHotspots())
+        {
+            EditorGUILayout.Space(8f);
+            EditorGUILayout.LabelField("Scene hotspots", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox(
+                "Hotspots with On Scene ticked, e.g. a monitor in the room. Positions are 0 to 1 from the top-left of the scene background.",
+                MessageType.None);
+            DrawPreview("sceneBackground", true, "Assign a scene background");
+        }
+
         serializedObject.ApplyModifiedProperties();
     }
 
-    /// <summary>
-    /// Reserves space in the Inspector that matches the portrait's aspect ratio (capped at
-    /// <see cref="PreviewMaxHeight"/>), draws the sprite and the hotspot rectangles with their ids,
-    /// then handles mouse input for that area.
-    /// </summary>
-    void DrawPreview()
+    bool HasSceneHotspots()
     {
-        SerializedProperty portraitProperty = serializedObject.FindProperty("patientPortrait");
-        Sprite sprite = portraitProperty != null ? portraitProperty.objectReferenceValue as Sprite : null;
+        SerializedProperty hotspots = serializedObject.FindProperty("visualHotspots");
+        for (int i = 0; hotspots != null && i < hotspots.arraySize; i++)
+        {
+            if (IsOnScene(hotspots, i))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Reserves space in the Inspector that matches the picture's aspect ratio (capped at
+    /// <see cref="PreviewMaxHeight"/>), draws the sprite and the rectangles of the hotspots placed on it
+    /// (<paramref name="onScene"/>) with their ids, then handles mouse input for that area.
+    /// </summary>
+    void DrawPreview(string spriteProperty, bool onScene, string emptyLabel)
+    {
+        SerializedProperty pictureProperty = serializedObject.FindProperty(spriteProperty);
+        Sprite sprite = pictureProperty != null ? pictureProperty.objectReferenceValue as Sprite : null;
         float aspect = sprite != null && sprite.rect.height > 0.01f
             ? sprite.rect.width / sprite.rect.height
             : 0.75f;
@@ -72,7 +98,8 @@ public class SO_PatientEditor : Editor
         }
 
         Rect preview = GUILayoutUtility.GetRect(width, height, GUILayout.ExpandWidth(false));
-        int controlId = GUIUtility.GetControlID("PatientHotspotPreview".GetHashCode(), FocusType.Passive, preview);
+        string hint = onScene ? "PatientSceneHotspotPreview" : "PatientHotspotPreview";
+        int controlId = GUIUtility.GetControlID(hint.GetHashCode(), FocusType.Passive, preview);
         SerializedProperty hotspots = serializedObject.FindProperty("visualHotspots");
 
         if (Event.current.type == EventType.Repaint)
@@ -80,23 +107,26 @@ public class SO_PatientEditor : Editor
             EditorGUI.DrawRect(preview, new Color(0.1f, 0.18f, 0.24f, 1f));
             if (sprite != null && sprite.texture != null)
             {
-                Rect textureRect = sprite.textureRect;
-                Rect texCoords = new Rect(
-                    textureRect.x / sprite.texture.width,
-                    textureRect.y / sprite.texture.height,
-                    textureRect.width / sprite.texture.width,
-                    textureRect.height / sprite.texture.height);
-                GUI.DrawTextureWithTexCoords(preview, sprite.texture, texCoords, true);
+                DrawSprite(preview, sprite);
+                if (onScene)
+                {
+                    DrawSceneArt(preview);
+                }
             }
             else
             {
-                GUI.Label(preview, "Assign a portrait sprite", CenteredLabel());
+                GUI.Label(preview, emptyLabel, CenteredLabel());
             }
 
             if (hotspots != null)
             {
                 for (int i = 0; i < hotspots.arraySize; i++)
                 {
+                    if (IsOnScene(hotspots, i) != onScene)
+                    {
+                        continue;
+                    }
+
                     Rect normalized = DisplayedRect(hotspots, i);
                     Rect guiRect = NormalizedToGui(preview, normalized);
                     bool selected = i == selectedIndex;
@@ -116,6 +146,11 @@ public class SO_PatientEditor : Editor
                 // Labels are drawn in a second pass so they are never covered by another hotspot's fill.
                 for (int i = 0; i < hotspots.arraySize; i++)
                 {
+                    if (IsOnScene(hotspots, i) != onScene)
+                    {
+                        continue;
+                    }
+
                     Rect guiRect = NormalizedToGui(preview, DisplayedRect(hotspots, i));
                     string id = hotspots.GetArrayElementAtIndex(i).FindPropertyRelative("id").stringValue;
                     if (!string.IsNullOrEmpty(id))
@@ -126,7 +161,45 @@ public class SO_PatientEditor : Editor
             }
         }
 
-        HandlePreviewInput(controlId, preview, hotspots);
+        HandlePreviewInput(controlId, preview, hotspots, onScene);
+    }
+
+    /// <summary>Draws the portrait where it stands on the scene, then the scene props in front of it.</summary>
+    void DrawSceneArt(Rect preview)
+    {
+        SerializedProperty portraitProperty = serializedObject.FindProperty("patientPortrait");
+        Sprite portrait = portraitProperty != null ? portraitProperty.objectReferenceValue as Sprite : null;
+        if (portrait != null)
+        {
+            DrawSprite(NormalizedToGui(preview, serializedObject.FindProperty("scenePortraitRect").rectValue), portrait);
+        }
+
+        SerializedProperty props = serializedObject.FindProperty("sceneProps");
+        for (int i = 0; props != null && i < props.arraySize; i++)
+        {
+            SerializedProperty prop = props.GetArrayElementAtIndex(i);
+            Sprite propSprite = prop.FindPropertyRelative("sprite").objectReferenceValue as Sprite;
+            if (propSprite != null)
+            {
+                DrawSprite(NormalizedToGui(preview, prop.FindPropertyRelative("normalizedRect").rectValue), propSprite);
+            }
+        }
+    }
+
+    static void DrawSprite(Rect rect, Sprite sprite)
+    {
+        if (sprite == null || sprite.texture == null)
+        {
+            return;
+        }
+
+        Rect textureRect = sprite.textureRect;
+        Rect texCoords = new Rect(
+            textureRect.x / sprite.texture.width,
+            textureRect.y / sprite.texture.height,
+            textureRect.width / sprite.texture.width,
+            textureRect.height / sprite.texture.height);
+        GUI.DrawTextureWithTexCoords(rect, sprite.texture, texCoords, true);
     }
 
     /// <summary>
@@ -135,7 +208,7 @@ public class SO_PatientEditor : Editor
     /// MouseDrag moves or resizes the hotspot and writes it to the asset; MouseUp ends the drag.
     /// Taking <c>GUIUtility.hotControl</c> keeps receiving drag events even if the cursor leaves the preview.
     /// </summary>
-    void HandlePreviewInput(int controlId, Rect preview, SerializedProperty hotspots)
+    void HandlePreviewInput(int controlId, Rect preview, SerializedProperty hotspots, bool onScene)
     {
         Event evt = Event.current;
         if (hotspots == null || preview.width < 1f || preview.height < 1f)
@@ -146,7 +219,7 @@ public class SO_PatientEditor : Editor
         if (evt.type == EventType.MouseDown && evt.button == 0)
         {
             bool overHandle = false;
-            if (selectedIndex >= 0 && selectedIndex < hotspots.arraySize)
+            if (selectedIndex >= 0 && selectedIndex < hotspots.arraySize && IsOnScene(hotspots, selectedIndex) == onScene)
             {
                 Rect selectedGui = NormalizedToGui(preview, DisplayedRect(hotspots, selectedIndex));
                 overHandle = ResizeHandle(selectedGui).Contains(evt.mousePosition);
@@ -163,7 +236,7 @@ public class SO_PatientEditor : Editor
                 return;
             }
 
-            int hit = HitTest(preview, hotspots, evt.mousePosition);
+            int hit = HitTest(preview, hotspots, evt.mousePosition, onScene);
             if (hit >= 0)
             {
                 selectedIndex = hit;
@@ -232,20 +305,25 @@ public class SO_PatientEditor : Editor
     }
 
     /// <summary>
-    /// Returns the index of the hotspot under the mouse, or -1. Iterates backwards so the hotspot
-    /// drawn last (on top) wins when rectangles overlap.
+    /// Returns the index of the hotspot on this preview under the mouse, or -1. Iterates backwards so the
+    /// hotspot drawn last (on top) wins when rectangles overlap.
     /// </summary>
-    static int HitTest(Rect preview, SerializedProperty hotspots, Vector2 mousePosition)
+    static int HitTest(Rect preview, SerializedProperty hotspots, Vector2 mousePosition, bool onScene)
     {
         for (int i = hotspots.arraySize - 1; i >= 0; i--)
         {
-            if (NormalizedToGui(preview, GetHotspotRect(hotspots, i)).Contains(mousePosition))
+            if (IsOnScene(hotspots, i) == onScene && NormalizedToGui(preview, GetHotspotRect(hotspots, i)).Contains(mousePosition))
             {
                 return i;
             }
         }
 
         return -1;
+    }
+
+    static bool IsOnScene(SerializedProperty hotspots, int index)
+    {
+        return hotspots.GetArrayElementAtIndex(index).FindPropertyRelative("onScene").boolValue;
     }
 
     /// <summary>The rect to draw for a hotspot: the live drag rect while it is being dragged, otherwise the stored value.</summary>
@@ -306,7 +384,7 @@ public class SO_PatientEditor : Editor
         return new Rect(guiRect.xMax - (ResizeHandleSize * 0.5f), guiRect.yMax - (ResizeHandleSize * 0.5f), ResizeHandleSize, ResizeHandleSize);
     }
 
-    /// <summary>Keeps a normalized rect at least <see cref="MinNormalizedSize"/> big and fully inside the 0-1 portrait area.</summary>
+    /// <summary>Keeps a normalized rect at least <see cref="MinNormalizedSize"/> big and fully inside the 0-1 picture area.</summary>
     static Rect ClampRect(Rect rect)
     {
         rect.width = Mathf.Clamp(rect.width, MinNormalizedSize, 1f);
