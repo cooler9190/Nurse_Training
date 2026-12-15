@@ -10,7 +10,7 @@
                 <ui:ScrollView name="share-choice-list" class="question-list share-choice-list" style="display: none;"/>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="portrait-frame" class="portrait-frame" style="background-color: rgba(18, 42, 58, 0); left: 50%; margin-left: -160px; bottom: 0%; position: absolute; width: 570px; height: 880px; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;">
+        <ui:VisualElement name="portrait-frame" class="portrait-frame portrait-frame--room" style="background-color: rgba(18, 42, 58, 0); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0;">
             <ui:VisualElement name="portrait" class="portrait"/>
         </ui:VisualElement>
         <ui:VisualElement name="frustration-meter" class="fm-meter" style="display: none;">

@@ -115,6 +115,13 @@ public static class HintGenerator
                 continue;
             }
 
+            if (hotspot.onScene)
+            {
+                return level == 0
+                    ? $"Look around {name}'s room. Some things can only be found by clicking on the picture."
+                    : $"Not everything is on {name}. Click on the equipment around the bed.";
+            }
+
             return level == 0
                 ? $"Look closely at {name}. Some things can only be found by clicking on the picture."
                 : $"Click around {RegionOf(hotspot.normalizedRect)} in the picture.";

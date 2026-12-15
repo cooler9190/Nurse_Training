@@ -53,6 +53,11 @@ public class PatientInterviewUI : MonoBehaviour
     VisualElement documentRoot;
     VisualElement root;
     VisualElement portraitFrame;
+    Image background;
+    Sprite usualBackground;
+    Texture usualBackgroundTexture;
+    // Set while the patient on screen has a room of their own (see SO_Patient.sceneBackground)
+    SO_Patient scenePatient;
     VisualElement portrait;
     Sprite portraitSprite;
     Label speakerName;
@@ -141,8 +146,10 @@ public class PatientInterviewUI : MonoBehaviour
         shareMode = false;
         shareChoicesOpen = false;
         shareLinePlaying = false;
+        ApplyScene(patient);
         ApplyPortrait(patient != null ? patient.patientPortrait : null);
         RebuildHotspots(patient != null ? patient.visualHotspots : null);
+        AddSceneProps();
         SetFolderOpen(false);
         BuildFolder(patient);
         HideShareChoices();
@@ -484,6 +491,13 @@ public class PatientInterviewUI : MonoBehaviour
         }
     }
 
+    /// <summary>Swaps the patient's picture, e.g. for another pose. Hotspots and props stay where they are.</summary>
+    public void SetPortrait(Sprite sprite)
+    {
+        EnsureBound();
+        ApplyPortrait(sprite);
+    }
+
     /// <summary>Sets the portrait image (or clears it) and re-fits it to the frame.</summary>
     void ApplyPortrait(Sprite sprite)
     {
@@ -502,6 +516,131 @@ public class PatientInterviewUI : MonoBehaviour
     void HandlePortraitFrameGeometryChanged(GeometryChangedEvent evt)
     {
         LayoutPortrait();
+    }
+
+    void HandleRootGeometryChanged(GeometryChangedEvent evt)
+    {
+        LayoutScene();
+    }
+
+    // A patient with art of their own gets their own room with the portrait placed in it. Others get the usual room
+    void ApplyScene(SO_Patient patient)
+    {
+        scenePatient = patient != null && patient.sceneBackground != null ? patient : null;
+        bool scene = scenePatient != null;
+
+        if (background != null)
+        {
+            if (scene)
+            {
+                background.sprite = scenePatient.sceneBackground;
+            }
+            else if (usualBackground != null)
+            {
+                background.sprite = usualBackground;
+            }
+            else
+            {
+                background.image = usualBackgroundTexture;
+            }
+        }
+
+        if (portraitFrame == null)
+        {
+            return;
+        }
+
+        // The usual place of the frame comes from a style class, so a scene can take it over and give it back
+        portraitFrame.EnableInClassList("portrait-frame--room", !scene);
+        if (scene)
+        {
+            portraitFrame.style.position = Position.Absolute;
+            portraitFrame.style.overflow = Overflow.Visible;
+            LayoutScene();
+            return;
+        }
+
+        portraitFrame.style.position = StyleKeyword.Null;
+        portraitFrame.style.overflow = StyleKeyword.Null;
+        portraitFrame.style.left = StyleKeyword.Null;
+        portraitFrame.style.top = StyleKeyword.Null;
+        portraitFrame.style.width = StyleKeyword.Null;
+        portraitFrame.style.height = StyleKeyword.Null;
+    }
+
+    // The scene background fills the screen and is cropped as needed, so the portrait is placed the same way
+    void LayoutScene()
+    {
+        if (scenePatient == null || root == null || portraitFrame == null)
+        {
+            return;
+        }
+
+        float width = root.layout.width;
+        float height = root.layout.height;
+        if (float.IsNaN(width) || float.IsNaN(height) || width <= 0f || height <= 0f)
+        {
+            return;
+        }
+
+        Rect art = scenePatient.sceneBackground.rect;
+        float scale = Mathf.Max(width / art.width, height / art.height);
+        Vector2 size = new Vector2(art.width * scale, art.height * scale);
+        Rect spot = scenePatient.scenePortraitRect;
+        portraitFrame.style.left = ((width - size.x) * 0.5f) + (spot.x * size.x);
+        portraitFrame.style.top = ((height - size.y) * 0.5f) + (spot.y * size.y);
+        portraitFrame.style.width = spot.width * size.x;
+        portraitFrame.style.height = spot.height * size.y;
+    }
+
+    // Props are drawn on the portrait, under the hotspots, so they move with it and never block a click
+    void AddSceneProps()
+    {
+        if (portrait == null || scenePatient == null || scenePatient.sceneProps == null)
+        {
+            return;
+        }
+
+        Rect spot = scenePatient.scenePortraitRect;
+        if (spot.width <= 0f || spot.height <= 0f)
+        {
+            return;
+        }
+
+        int index = 0;
+        foreach (SceneProp prop in scenePatient.sceneProps)
+        {
+            if (prop == null || prop.sprite == null)
+            {
+                continue;
+            }
+
+            VisualElement element = new VisualElement { pickingMode = PickingMode.Ignore };
+            element.AddToClassList("portrait-prop");
+            PlaceOnPortrait(element, SceneToPortrait(prop.normalizedRect, spot));
+            element.style.backgroundImage = new StyleBackground(prop.sprite);
+            portrait.Insert(index++, element);
+        }
+    }
+
+    /// <summary>Converts a rect in fractions of the scene background into fractions of the portrait standing at <paramref name="spot"/>.</summary>
+    static Rect SceneToPortrait(Rect rect, Rect spot)
+    {
+        return new Rect(
+            (rect.x - spot.x) / spot.width,
+            (rect.y - spot.y) / spot.height,
+            rect.width / spot.width,
+            rect.height / spot.height);
+    }
+
+    /// <summary>Positions a child of the portrait with a rect in fractions of the portrait, so it follows the portrait's size.</summary>
+    static void PlaceOnPortrait(VisualElement element, Rect rect)
+    {
+        element.style.position = Position.Absolute;
+        element.style.left = Length.Percent(rect.x * 100f);
+        element.style.top = Length.Percent(rect.y * 100f);
+        element.style.width = Length.Percent(rect.width * 100f);
+        element.style.height = Length.Percent(rect.height * 100f);
     }
 
     /// <summary>
@@ -542,7 +681,8 @@ public class PatientInterviewUI : MonoBehaviour
 
     /// <summary>
     /// Creates one absolutely positioned element per hotspot inside the portrait. Positions are
-    /// percentages of the portrait size, so they follow the image when it is resized.
+    /// percentages of the portrait size, so they follow the image when it is resized. Hotspots placed on
+    /// the scene are converted the same way as scene props, and skipped when the patient has no scene.
     /// </summary>
     void RebuildHotspots(IReadOnlyList<VisualHotspot> hotspots)
     {
@@ -565,19 +705,26 @@ public class PatientInterviewUI : MonoBehaviour
                 continue;
             }
 
-            string hotspotId = hotspot.id;
             Rect rect = hotspot.normalizedRect;
+            if (hotspot.onScene)
+            {
+                Rect spot = scenePatient != null ? scenePatient.scenePortraitRect : default;
+                if (spot.width <= 0f || spot.height <= 0f)
+                {
+                    continue;
+                }
+
+                rect = SceneToPortrait(rect, spot);
+            }
+
+            string hotspotId = hotspot.id;
             VisualElement element = new VisualElement
             {
                 name = HotspotElementName(hotspotId),
                 pickingMode = PickingMode.Position
             };
             element.AddToClassList("portrait-hotspot");
-            element.style.position = Position.Absolute;
-            element.style.left = Length.Percent(rect.x * 100f);
-            element.style.top = Length.Percent(rect.y * 100f);
-            element.style.width = Length.Percent(rect.width * 100f);
-            element.style.height = Length.Percent(rect.height * 100f);
+            PlaceOnPortrait(element, rect);
             if (foundHotspotIds.Contains(hotspotId))
             {
                 element.AddToClassList("portrait-hotspot--found");
@@ -615,6 +762,14 @@ public class PatientInterviewUI : MonoBehaviour
         GameAudio.RegisterButtonClicks(documentRoot);
         root = bindRoot.Q<VisualElement>("patient-interview") ?? bindRoot;
         portraitFrame = bindRoot.Q<VisualElement>("portrait-frame");
+        background = bindRoot.Q<Image>("Background");
+        if (background != null)
+        {
+            usualBackground = background.sprite;
+            usualBackgroundTexture = background.image;
+        }
+
+        root.RegisterCallback<GeometryChangedEvent>(HandleRootGeometryChanged);
         portrait = bindRoot.Q<VisualElement>("portrait");
         speakerName = bindRoot.Q<Label>("speaker-name");
         dialogueText = bindRoot.Q<Label>("dialogue-text");
@@ -729,6 +884,15 @@ public class PatientInterviewUI : MonoBehaviour
         {
             portraitFrame.UnregisterCallback<GeometryChangedEvent>(HandlePortraitFrameGeometryChanged);
         }
+
+        // Give the usual room back before letting go, so the next bind does not take a scene for it
+        if (scenePatient != null)
+        {
+            ApplyScene(null);
+        }
+
+        root?.UnregisterCallback<GeometryChangedEvent>(HandleRootGeometryChanged);
+        background = null;
 
         GameAudio.UnregisterButtonClicks(documentRoot);
         documentRoot = null;

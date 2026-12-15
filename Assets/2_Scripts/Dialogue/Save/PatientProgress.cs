@@ -11,6 +11,8 @@ public class PatientProgress
     public List<AbcdeLetter> examinedLetters = new List<AbcdeLetter>();
     public List<SavedCue> cues = new List<SavedCue>();
     public List<string> foundHotspotIds = new List<string>();
+    /// <summary>The pose the patient was left in, e.g. awake once woken up. Empty uses the starting pose.</summary>
+    public string pose;
 
     // The rest of the examination, saved when the player leaves the room (see Patient.PauseExamination)
     /// <summary>The player's cue ranking, most urgent first.</summary>

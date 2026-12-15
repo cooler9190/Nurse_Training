@@ -26,6 +26,8 @@ public class DialogueLine
     public SO_Speaker otherSpeaker;
     [TextArea(1, 4)]
     public string text;
+    [Tooltip("Pose the patient takes as this line starts, e.g. upset. Empty keeps the current pose.")]
+    public string pose;
 
     public DialogueLine()
     {

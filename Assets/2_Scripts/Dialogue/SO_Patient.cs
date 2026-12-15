@@ -27,6 +27,20 @@ public class SO_Patient : ScriptableObject
     public string patientDisplayName = "Patient";
     /// <summary>Portrait image. Hotspot rectangles are placed relative to this sprite.</summary>
     public Sprite patientPortrait;
+    [Header("Poses (optional)")]
+    [Tooltip("Other pictures of the patient, e.g. asleep or upset, each with an id. A pose replaces the portrait, so its sprite should be the same size as the portrait to keep the hotspots in place.")]
+    public List<PatientPose> poses = new List<PatientPose>();
+    [Tooltip("Id of the pose the patient is in when the player first walks in, e.g. asleep. Empty starts with the portrait.")]
+    public string startingPose;
+    [Tooltip("Poses taken as frustration changes during shared decision making. The entry with the highest frustration at or below the current one is used.")]
+    public List<FrustrationPose> frustrationPoses = new List<FrustrationPose>();
+    [Header("Scene art (optional)")]
+    [Tooltip("A room of this patient's own, shown instead of the usual examination room. Leave empty for the usual one.")]
+    public Sprite sceneBackground;
+    [Tooltip("Where the portrait sits on the scene background: fractions of the background's width and height, from its top left.")]
+    public Rect scenePortraitRect = new Rect(0.25f, 0.1f, 0.5f, 0.9f);
+    [Tooltip("Pictures drawn in front of the portrait, such as a bed rail, placed in the same way as the portrait.")]
+    public List<SceneProp> sceneProps = new List<SceneProp>();
     /// <summary>FMOD event played while the patient's reply is being typed out (e.g. mumbling voice).</summary>
     public EventReference patientDialogueEvent;
     [Tooltip("Pitch multiplier for this patient's dialogue voice. 1 is unchanged, below 1 is deeper, above 1 is higher.")]
@@ -165,6 +179,56 @@ public class SO_Patient : ScriptableObject
         return null;
     }
 
+    /// <summary>Returns the pose with the given id, or null if it doesn't exist.</summary>
+    public PatientPose FindPose(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || poses == null)
+        {
+            return null;
+        }
+
+        string trimmed = id.Trim();
+        for (int i = 0; i < poses.Count; i++)
+        {
+            PatientPose pose = poses[i];
+            if (pose != null && pose.id == trimmed)
+            {
+                return pose;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The picture for a pose: the pose's sprite, or the portrait when the id is empty or unknown.</summary>
+    public Sprite PoseSprite(string poseId)
+    {
+        PatientPose pose = FindPose(poseId);
+        return pose != null && pose.sprite != null ? pose.sprite : patientPortrait;
+    }
+
+    /// <summary>The pose from <see cref="frustrationPoses"/> for this frustration, or null when none applies.</summary>
+    public string FrustrationPoseFor(int frustration)
+    {
+        if (frustrationPoses == null)
+        {
+            return null;
+        }
+
+        string pose = null;
+        int from = -1;
+        foreach (FrustrationPose entry in frustrationPoses)
+        {
+            if (entry != null && !string.IsNullOrWhiteSpace(entry.pose) && entry.fromFrustration <= frustration && entry.fromFrustration > from)
+            {
+                pose = entry.pose;
+                from = entry.fromFrustration;
+            }
+        }
+
+        return pose;
+    }
+
     /// <summary>Returns the hotspot with the given id, or null if it doesn't exist.</summary>
     public VisualHotspot FindHotspot(string id)
     {
@@ -198,10 +262,131 @@ public class SO_Patient : ScriptableObject
         WarnDuplicateIds(diagnoses, "diagnosis", diagnosis => diagnosis != null ? diagnosis.id : null);
         WarnDuplicateIds(solutionDiagnosisIds, "solution diagnosis", id => id);
         WarnDuplicateIds(correctCueOrder, "correct cue order", cue => cue != null ? cue.id : null);
+        WarnDuplicateIds(poses, "pose", pose => pose != null ? pose.id : null);
         WarnUnknownSolutionIds();
         WarnUnknownCueOrderIds();
         WarnRecommendedTreatments();
         WarnRequiredCueCounts();
+        WarnUnknownPoseIds();
+        WarnPoseSizes();
+        WarnSceneHotspots();
+    }
+
+    void WarnUnknownPoseIds()
+    {
+        foreach (string id in UsedPoseIds())
+        {
+            if (!string.IsNullOrWhiteSpace(id) && FindPose(id) == null)
+            {
+                Debug.LogWarning($"{name}: pose '{id}' is used but not in the poses list.", this);
+            }
+        }
+    }
+
+    /// <summary>Every pose id set on the patient, its questions and its dialogue lines.</summary>
+    IEnumerable<string> UsedPoseIds()
+    {
+        yield return startingPose;
+        if (frustrationPoses != null)
+        {
+            foreach (FrustrationPose entry in frustrationPoses)
+            {
+                yield return entry?.pose;
+            }
+        }
+
+        if (questions != null)
+        {
+            foreach (InterviewQuestion question in questions)
+            {
+                if (question == null)
+                {
+                    continue;
+                }
+
+                yield return question.replyPose;
+                foreach (string id in LinePoses(question.followUpLines))
+                {
+                    yield return id;
+                }
+            }
+        }
+
+        List<ApproachTalk> approaches = new List<ApproachTalk>();
+        if (sharedDecision != null)
+        {
+            approaches.AddRange(sharedDecision.teamTalk ?? new List<ApproachTalk>());
+            foreach (string id in LinePoses(sharedDecision.walkoutLines))
+            {
+                yield return id;
+            }
+        }
+
+        if (diagnoses != null)
+        {
+            foreach (Diagnosis diagnosis in diagnoses)
+            {
+                SharedDecisionTalk talk = diagnosis?.sharedDecision;
+                if (talk != null)
+                {
+                    approaches.AddRange(talk.optionsTalk ?? new List<ApproachTalk>());
+                    approaches.Add(talk.forcedDecision);
+                }
+            }
+        }
+
+        foreach (ApproachTalk approach in approaches)
+        {
+            foreach (string id in LinePoses(approach?.replies))
+            {
+                yield return id;
+            }
+        }
+    }
+
+    static IEnumerable<string> LinePoses(List<DialogueLine> lines)
+    {
+        if (lines == null)
+        {
+            yield break;
+        }
+
+        foreach (DialogueLine line in lines)
+        {
+            yield return line?.pose;
+        }
+    }
+
+    void WarnPoseSizes()
+    {
+        if (poses == null || patientPortrait == null)
+        {
+            return;
+        }
+
+        foreach (PatientPose pose in poses)
+        {
+            if (pose != null && pose.sprite != null && pose.sprite.rect.size != patientPortrait.rect.size)
+            {
+                Debug.LogWarning($"{name}: pose '{pose.id}' is not the same size as the portrait, so the hotspots will not line up with it.", this);
+            }
+        }
+    }
+
+    void WarnSceneHotspots()
+    {
+        if (sceneBackground != null || visualHotspots == null)
+        {
+            return;
+        }
+
+        foreach (VisualHotspot hotspot in visualHotspots)
+        {
+            if (hotspot != null && hotspot.onScene)
+            {
+                Debug.LogWarning($"{name}: hotspot '{hotspot.id}' is placed on the scene, but there is no scene background, so it will not be shown.", this);
+            }
+        }
     }
 
     void WarnRequiredCueCounts()
@@ -366,6 +551,8 @@ public class InterviewQuestion
     public string questionText;
     [TextArea(2, 6)]
     public string patientResponse;
+    [Tooltip("Pose the patient takes as they start replying, e.g. awake once woken up. Empty keeps the current pose.")]
+    public string replyPose;
     [Tooltip("More lines played after the patient's response, before the cue is awarded. Each waits for a click.")]
     public List<DialogueLine> followUpLines = new List<DialogueLine>();
     /// <summary>If true the question is available from the start; otherwise it must be unlocked.</summary>
@@ -433,15 +620,49 @@ public class AbcdeFinding
 }
 
 /// <summary>
-/// A clickable region on the patient portrait (e.g. a rash or a swollen ankle). Clicking it
-/// always awards a cue, and the first time it does so it can also unlock follow-up questions.
+/// One picture of the patient, e.g. asleep, swapped in for the portrait while the patient is in this pose.
+/// Questions and dialogue lines change the pose by its id.
+/// </summary>
+[Serializable]
+public class PatientPose
+{
+    public string id;
+    public Sprite sprite;
+}
+
+/// <summary>A pose the patient takes once their frustration reaches a value during shared decision making.</summary>
+[Serializable]
+public class FrustrationPose
+{
+    [Range(0, 100)]
+    [Tooltip("Used from this frustration up, until an entry with a higher value takes over.")]
+    public int fromFrustration;
+    [Tooltip("Id of a pose in the poses list.")]
+    public string pose;
+}
+
+/// <summary>A picture in a patient's scene that stands in front of the portrait. It cannot be clicked.</summary>
+[Serializable]
+public class SceneProp
+{
+    public Sprite sprite;
+    [Tooltip("Where it sits on the scene background: fractions of the background's width and height, from its top left.")]
+    public Rect normalizedRect;
+}
+
+/// <summary>
+/// A clickable region on the patient portrait (e.g. a rash or a swollen ankle), or on the scene around
+/// the patient (e.g. a monitor) when <see cref="onScene"/> is on. Clicking it always awards a cue, and
+/// the first time it does so it can also unlock follow-up questions.
 /// </summary>
 [Serializable]
 public class VisualHotspot
 {
     /// <summary>Unique key; also used to name the hotspot element in the UI.</summary>
     public string id;
-    [Tooltip("Normalized rectangle on the portrait. Origin is the top-left. Each value is from 0 to 1.")]
+    [Tooltip("Placed on the scene background instead of the portrait, e.g. a monitor in the room. Needs a scene background.")]
+    public bool onScene;
+    [Tooltip("Normalized rectangle on the portrait, or on the scene background when On Scene is ticked. Origin is the top-left. Each value is from 0 to 1.")]
     public Rect normalizedRect = new Rect(0.35f, 0.08f, 0.3f, 0.16f);
     /// <summary>Optional cue id. Defaults to the hotspot id.</summary>
     public string cueId;
@@ -458,7 +679,7 @@ public class VisualHotspot
         string resolvedId = string.IsNullOrWhiteSpace(cueId) ? id : cueId.Trim();
         string resolvedTitle = string.IsNullOrWhiteSpace(cueTitle) ? resolvedId : cueTitle.Trim();
         return new RecognizedCue(resolvedId, resolvedTitle, cueDescription ?? string.Empty, CueOrigin.Visual,
-            "Observed on the patient");
+            onScene ? "Observed in the room" : "Observed on the patient");
     }
 }
 
